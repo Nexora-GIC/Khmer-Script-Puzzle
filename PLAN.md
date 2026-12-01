@@ -25,10 +25,10 @@ Keep this file at the root of the repository (or in `docs/`) and update it every
 | Milestone: feature freeze | 2027-01-13 |
 | Milestone: final submission | 2027-01-25 |
 
-## 1. Sprint 1: planning, design and first working version (weeks 1–2, 2026-11-30 to 2026-12-11)
+## 1. Sprint 1: planning, design and first working version · 2026-11-30 to 2026-12-11
 
-- [ ] Project kickoff: scope, roles and tools · 2026-11-30 · (owner)
-- [ ] Development environment set up for all members · 2026-11-30 to 2026-12-01 · (owner)
+- [x] Project kickoff: scope, roles and tools · 2026-11-30 · (owner)
+- [x] Development environment set up for all members · 2026-11-30 to 2026-12-01 · (owner)
 - [ ] User stories for child, teacher and parent · 2026-11-30 to 2026-12-01 · (owner)
 - [ ] System architecture diagram · 2026-12-01 · (owner)
 - [ ] Wireframes: game screens (Match, Tap, Trace, Write) · 2026-11-30 to 2026-12-02 · (owner)
@@ -45,7 +45,7 @@ Keep this file at the root of the repository (or in `docs/`) and update it every
 - [ ] Match mode screen · 2026-12-09 to 2026-12-11 · (owner)
 - [ ] **Milestone: Milestone: first working demo (Match and Tap, answers saved)** · 2026-12-11
 
-## 2. Sprint 2: Trace mode and adaptive learning (weeks 3–4, 2026-12-14 to 2026-12-25)
+## 2. Sprint 2: Trace mode and adaptive learning · 2026-12-14 to 2026-12-25
 
 - [ ] Trace mode and drawing canvas · 2026-12-14 to 2026-12-17 · (owner)
 - [ ] Trace scoring · 2026-12-14 to 2026-12-17 · (owner)
@@ -56,7 +56,7 @@ Keep this file at the root of the repository (or in `docs/`) and update it every
 - [ ] Adaptive next word, decoys and hints · 2026-12-21 to 2026-12-25 · (owner)
 - [ ] **Milestone: Milestone: adaptive game working** · 2026-12-25
 
-## 3. Sprint 3: dashboard, report and Write mode (weeks 5–7, 2026-12-28 to 2027-01-11)
+## 3. Sprint 3: dashboard, report and Write mode · 2026-12-28 to 2027-01-11
 
 - [ ] Teacher dashboard (class progress) · 2026-12-28 to 2027-01-04 · (owner)
 - [ ] Write mode screen · 2026-12-28 to 2027-01-06 · (owner)
@@ -66,7 +66,7 @@ Keep this file at the root of the repository (or in `docs/`) and update it every
 - [ ] Handwriting recognition in Write mode (stretch) · 2027-01-04 to 2027-01-11 · (owner)
 - [ ] **Milestone: Milestone: feature complete** · 2027-01-08
 
-## 4. Sprint 4: testing and delivery (weeks 7–9, 2027-01-11 to 2027-01-25)
+## 4. Sprint 4: testing and delivery · 2027-01-11 to 2027-01-25
 
 - [ ] System testing and bug fixing · 2027-01-11 to 2027-01-13 · (owner)
 - [ ] Informal try-out with 2-3 children · 2027-01-12 to 2027-01-13 · (owner)
