@@ -1,0 +1,12 @@
+# Build context is the repo root; only send what the engine image needs.
+*
+!engine/
+!api/content/words.json
+!ml/out/.gitkeep
+!ml/out/model.onnx
+!ml/out/labels.json
+engine/bin
+engine/.env
+engine/*.md
+engine/Makefile
+engine/.env.example

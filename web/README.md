@@ -10,16 +10,12 @@ Responsive: phone, tablet, laptop. Online only.
 - Typed api client is generated from the api's `openapi.json` (`npm run gen:api`).
 - Product name lives only in `src/config.ts` (`APP_NAME`).
 
-## Setup (once)
-```sh
-npm i
-npm run gen:api     # typed api client; needs the api started once (it writes ../api/openapi.json)
-```
-
 ## Run
-```sh
-npm run dev         # http://localhost:5173 — /api/* is proxied to localhost:3100
-```
+Locally everything runs from the root: `docker compose up --watch` → http://localhost:5180
+(`/api/*` is proxied to the api). Typed api client, once the api is up:
+`docker compose exec web npm run gen:api`.
+
+Production: `npm run build` → static files in `dist/`, served by the reverse proxy.
 TypeScript stays on 6 to match the api (see api README).
 
 ## Layout

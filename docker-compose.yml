@@ -1,0 +1,65 @@
+# LOCAL DEV — everything on one machine:   docker compose up --watch
+# Production is split: api/docker-compose.yml on machine 1, engine image on machine 2.
+#
+# api + web: the repo is mounted, so saving a file reloads (Nest watch / Vite HMR).
+# engine: --watch rebuilds the image when engine/, words.json or ml/out change.
+# Host ports can be changed with API_PORT / WEB_PORT / ENGINE_PORT / DB_PORT in a root .env.
+name: gamepuzzle   # containers: gamepuzzle-db-1, gamepuzzle-api-1, ... (compose names must be lowercase)
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app
+    ports: ["${DB_PORT:-5433}:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app"]
+      interval: 5s
+      retries: 10
+
+  engine:
+    build: { context: ., dockerfile: engine/Dockerfile }
+    environment:
+      ENGINE_KEY: dev-key
+    ports: ["${ENGINE_PORT:-8180}:8180"]
+    develop:
+      watch:
+        - { path: ./engine, action: rebuild, ignore: [bin/, "*.md"] }
+        - { path: ./api/content/words.json, action: rebuild }
+        - { path: ./ml/out, action: rebuild }
+
+  api:
+    build: { context: ., dockerfile: api/Dockerfile, target: dev }
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"   # files it writes (openapi.json, generated/) stay yours
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgresql://app:app@db:5432/app
+      ENGINE_URL: http://engine:8180
+      ENGINE_KEY: dev-key
+      SESSION_SECRET: dev-secret
+    ports: ["${API_PORT:-3100}:3000"]
+    volumes:
+      - .:/repo:z                                   # :z = SELinux label (Fedora)
+      - api_node_modules:/repo/api/node_modules
+    depends_on:
+      db: { condition: service_healthy }
+      engine: { condition: service_started }
+
+  web:
+    build: ./web
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    environment:
+      API_PROXY: http://api:3000
+    ports: ["${WEB_PORT:-5180}:5180"]
+    volumes:
+      - .:/repo:z
+      - web_node_modules:/repo/web/node_modules
+    depends_on: [api]
+
+volumes:
+  pgdata:
+  api_node_modules:
+  web_node_modules:

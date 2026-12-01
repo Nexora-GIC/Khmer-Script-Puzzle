@@ -11,7 +11,7 @@ function required(name: string): string {
 export const config = {
   port: Number(process.env.PORT ?? 3100),
   databaseUrl: required('DATABASE_URL'),
-  engineUrl: process.env.ENGINE_URL ?? 'http://localhost:8080',
+  engineUrl: process.env.ENGINE_URL ?? 'http://localhost:8180',
   engineKey: required('ENGINE_KEY'),
   engineTimeoutMs: 2000,
   production: process.env.NODE_ENV === 'production',

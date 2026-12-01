@@ -1,31 +1,34 @@
-# api + Postgres. The engine is NOT here — it runs on a separate machine (ENGINE_URL).
-# Host ports default to 3100 / 5433 so they don't clash with other projects on 3000 / 5432.
-# Override with API_PORT / DB_PORT in .env. Inside the containers they stay 3000 / 5432.
+# PRODUCTION — machine 1: api + Postgres. For local dev use the root docker-compose.yml.
+# The engine is NOT here — it runs on machine 2 (ENGINE_URL in .env).
+#   cd api && docker compose up -d --build
+name: gamepuzzle-prod
 services:
   api:
-    build: .
+    build: { context: .., dockerfile: api/Dockerfile, target: prod }
     env_file: .env
     environment:
-      PORT: 3000                                         # inside the container
-      DATABASE_URL: postgresql://app:app@db:5432/app     # container → db by service name
+      PORT: 3000
+      DATABASE_URL: postgresql://app:${DB_PASSWORD:?set DB_PASSWORD in .env}@db:5432/app
     ports: ["${API_PORT:-3100}:3000"]
     depends_on:
       db:
         condition: service_healthy
     volumes:
       - ./content:/app/content:ro
+    restart: unless-stopped
   db:
     image: postgres:17
     environment:
       POSTGRES_USER: app
-      POSTGRES_PASSWORD: app
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
       POSTGRES_DB: app
-    ports: ["${DB_PORT:-5433}:5432"]   # local dev only
+    # No host port: only the api reaches Postgres.
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U app"]
       interval: 5s
       retries: 10
+    restart: unless-stopped
 volumes:
   pgdata:

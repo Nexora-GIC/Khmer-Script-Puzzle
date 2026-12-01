@@ -1,0 +1,13 @@
+# Build context is the repo root; only send what the api image needs.
+*
+!api/
+!engine/api/engine.yaml
+api/node_modules
+api/dist
+api/.env
+api/openapi.json
+api/src/engine/generated/*
+api/content
+api/test
+api/*.md
+api/docker-compose.yml
