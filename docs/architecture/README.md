@@ -2,4 +2,6 @@
 
 Owner: MA SOVITCHEA, MANY VINATO · Due 2026-12-01
 
-_Diagram and notes go here (put image files in this folder)._
+![System architecture](architecture.png)
+
+Source: [architecture-source.html](architecture-source.html) (open in a browser and export to PNG to update the image).
