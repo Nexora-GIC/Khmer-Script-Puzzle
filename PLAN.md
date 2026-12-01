@@ -48,7 +48,7 @@ Goal: the team agrees on what we build and how the parts talk to each other, and
 Planning
 - [x] Project kickoff: scope, roles and tools · 2026-11-30 to 2026-12-02
 - [x] Project plan (this file) in the repository · 2026-12-02
-- [ ] GitHub rules: pull request template, `main` only changed through reviewed pull requests · 2026-12-02
+- [x] GitHub rules: pull request template, `main` only changed through reviewed pull requests · 2026-12-02
 - [x] Draft user stories with acceptance criteria for child, teacher and parent, from the project brief (the client confirms and orders them) · 2026-11-30 to 2026-12-02
 
 User experience
