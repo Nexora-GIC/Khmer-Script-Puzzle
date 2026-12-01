@@ -1,3 +1,5 @@
-﻿# Database design
+# Database design (ERD)
 
-Put the ERD here (erd.png). Plan task: T43.
+Due 2026-12-02
+
+_ERD image or diagram and table notes go here._

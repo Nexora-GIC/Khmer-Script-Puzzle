@@ -1,5 +1,10 @@
-﻿# Wireframes
+# Wireframes
 
-Export each Figma frame as PNG into this folder. Plan tasks: T41, T42.
+Due 2026-12-02
+
+- Game screens: Match, Tap, Trace, Write
+- Login, teacher dashboard, parent report
 
 Figma file: (add link)
+
+_Put exported images or Figma links here._

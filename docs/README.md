@@ -1,10 +1,10 @@
-﻿# Docs
+# Docs
 
 Design documents for the Khmer script-building puzzle. The project plan is in [../PLAN.md](../PLAN.md).
 
-| Document | Folder / file | Plan task |
-|---|---|---|
-| User stories | [user-stories.md](user-stories.md) | T39 |
-| System architecture | [architecture/](architecture/) | T40 |
-| Wireframes | [wireframes/](wireframes/) | T41, T42 |
-| Database design (ERD) | [database/](database/) | T43 |
+| Folder / file | Task | Plan task | Status |
+|---|---|---|---|
+| [user-stories.md](user-stories.md) | User stories for child, teacher and parent | T39 | To do |
+| [architecture/](architecture/) | System architecture diagram | T40 | To do |
+| [wireframes/](wireframes/) | Game screens (Match, Tap, Trace, Write); login, teacher dashboard, parent report | T41, T42 | To do |
+| [database/](database/) | Database design (ERD) | T43 | To do |

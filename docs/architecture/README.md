@@ -1,3 +1,5 @@
-﻿# Architecture
+# System architecture
 
-Put the system architecture diagram here (architecture.png). Plan task: T40.
+Owner: MA SOVITCHEA, MANY VINATO · Due 2026-12-01
+
+_Diagram and notes go here (put image files in this folder)._
