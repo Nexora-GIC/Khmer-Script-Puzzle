@@ -16,13 +16,18 @@ import (
 const engineVersion = "0.0.0-dev"
 
 func main() {
-	addr := getenv("ENGINE_ADDR", ":8080")
+	addr := getenv("ENGINE_ADDR", ":8180")
 	key := os.Getenv("ENGINE_KEY")
 	if key == "" {
 		log.Fatal("ENGINE_KEY is required")
 	}
 
 	// TODO: load content (CONTENT_PATH) and model (MODEL_PATH) once, here, before serving.
+	// Until a model exists the engine still starts; /healthz says "missing".
+	modelPath := getenv("MODEL_PATH", "../ml/out/model.onnx")
+	contentPath := getenv("CONTENT_PATH", "../api/content/words.json")
+	model, content := fileStatus(modelPath), fileStatus(contentPath)
+	log.Printf("model %s (%s), content %s (%s)", model, modelPath, content, contentPath)
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
@@ -30,6 +35,8 @@ func main() {
 		_ = json.NewEncoder(w).Encode(map[string]string{
 			"status":        "ok",
 			"engineVersion": engineVersion,
+			"model":         model,
+			"content":       content,
 		})
 	})
 	// /v1/* routes are registered from internal/api (generated from api/engine.yaml).
@@ -37,6 +44,13 @@ func main() {
 	handler := auth.Bearer(key, mux, "/healthz")
 	log.Printf("engine %s listening on %s", engineVersion, addr)
 	log.Fatal(http.ListenAndServe(addr, handler))
+}
+
+func fileStatus(path string) string {
+	if _, err := os.Stat(path); err != nil {
+		return "missing"
+	}
+	return "found"
 }
 
 func getenv(k, def string) string {

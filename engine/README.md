@@ -13,18 +13,25 @@ decoys, mode and hints, awards stars and unlocks, and builds practise recommenda
   here and `npm run gen:engine` in the api.
 - Every response includes `engineVersion`, `modelVersion` and `contentVersion`.
 
-## Inputs copied in at build (gitignored)
-| File | From |
-|---|---|
-| `models/model.onnx`, `models/labels.json` | `ml/out/` |
-| `internal/recognize/testdata/preprocess_cases.json` | `ml/out/` (committed — it's the test fixture) |
-| `content/words.json` | `api/content/words.json` |
+## Inputs (read from where they're made — nothing to copy)
+| File | Local run | In the image |
+|---|---|---|
+| model | `../ml/out/model.onnx`, `labels.json` | `/app/models/` |
+| words | `../api/content/words.json` | `/app/content/words.json` |
+| preprocess test cases | `internal/recognize/testdata/preprocess_cases.json` (committed, copied from `ml/out/`) | — |
 
-A new model or content = copy the file + restart. Never during the trial.
+Missing model → the engine still starts; `/healthz` shows `"model":"missing"`.
+A new model or content = rebuild the image + restart. Never during the trial.
 
 ## Run
+Locally everything runs from the root: `docker compose up --watch`. Without Docker:
 ```sh
 make test
-make run            # ENGINE_KEY=dev-key, listens on :8080
-curl localhost:8080/healthz
+make run            # ENGINE_KEY=dev-key, listens on :8180
+curl localhost:8180/healthz
+```
+
+## Production image (engine machine)
+```sh
+make image          # = docker build -f engine/Dockerfile -t gamepuzzle-engine .  (from the repo root)
 ```

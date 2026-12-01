@@ -1,5 +1,5 @@
 .RECIPEPREFIX = >
-.PHONY: gen test build run
+.PHONY: gen test build run image
 
 gen:
 > go run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.4.1 -config api/oapi-codegen.yaml api/engine.yaml
@@ -12,3 +12,7 @@ build:
 
 run:
 > ENGINE_KEY=dev-key go run ./cmd/engine
+
+# Production image (built from the repo root so it can include words.json + the model).
+image:
+> docker build -f Dockerfile -t gamepuzzle-engine ..

@@ -1,0 +1,3 @@
+# Personal settings (ports, HOST_UID) — never commit
+.env
+docker-compose.override.yml

@@ -15,17 +15,19 @@ dashboard & report data, exports, serving content files.
 - If the engine is down: still save the attempt, return "can't check right now".
 - `content/` is the source of truth for game content; `words.json` is copied into the engine at build.
 
-## Setup (once)
-```sh
-npm i
-cp .env.example .env
-npm run gen:engine        # typed engine client from ../engine/api/engine.yaml
-```
-
 ## Run
+Locally everything runs from the root: `docker compose up --watch`
+(http://localhost:3100/health, Swagger at /docs). Run scripts inside the container:
+`docker compose exec api npm run migration:run`.
+
+Without Docker for the api itself: `npm i && cp .env.example .env && npm run gen:engine`,
+then `docker compose up -d db engine` from the root and `npm run start:dev` here.
+
+## Production (machine 1)
 ```sh
-docker compose up -d db   # Postgres on port 5433
-npm run start:dev         # http://localhost:3100/health, Swagger at /docs
+cp .env.example .env      # set ENGINE_URL, ENGINE_KEY, SESSION_SECRET, DB_PASSWORD
+docker compose up -d --build
+docker compose exec api npm run migration:run:prod
 ```
 Always use `npm run ...` (not a global `nest`), so the project's own versions are used.
 
