@@ -1,0 +1,7 @@
+# System architecture
+
+Owner: MA SOVITCHEA, MANY VINATO · Due 2026-12-01
+
+![System architecture](architecture.png)
+
+Source: [architecture-source.html](architecture-source.html) (open in a browser and export to PNG to update the image).

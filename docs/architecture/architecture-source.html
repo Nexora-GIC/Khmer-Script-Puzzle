@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Architecture</title>
+<style>
+  body{margin:0;background:#0d1117;}
+  text{font-family:"DejaVu Sans","Segoe UI",system-ui,sans-serif;}
+  .zone{fill:none;stroke:#3a4250;stroke-dasharray:6 5;stroke-width:1.2}
+  .zlabel{fill:#8b949e;font-family:"DejaVu Sans Mono",monospace;font-size:13px;letter-spacing:1.5px}
+  .t{fill:#e6edf3;font-size:17px;font-weight:700}
+  .s{fill:#9aa4b2;font-size:13px}
+  .lbl{fill:#9aa4b2;font-family:"DejaVu Sans Mono",monospace;font-size:12px}
+  .ln{fill:none;stroke:#8b949e;stroke-width:1.6}
+  .dash{stroke-dasharray:6 5}
+  .leg{fill:#c9d1d9;font-size:14px}
+</style></head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="930" viewBox="0 0 1400 930">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/></marker>
+  </defs>
+  <rect width="1400" height="930" fill="#0d1117"/>
+
+  <!-- legend -->
+  <g transform="translate(30,26)">
+    <rect x="0" y="-11" width="13" height="13" rx="2" fill="none" stroke="#f0a030" stroke-width="2"/><text x="20" y="0" class="leg">Curriculum &amp; audio</text>
+    <rect x="185" y="-11" width="13" height="13" rx="2" fill="none" stroke="#a38be0" stroke-width="2"/><text x="205" y="0" class="leg">Recognition model (stretch)</text>
+    <rect x="420" y="-11" width="13" height="13" rx="2" fill="none" stroke="#2ec4b0" stroke-width="2"/><text x="440" y="0" class="leg">Game client</text>
+    <rect x="545" y="-11" width="13" height="13" rx="2" fill="none" stroke="#4f8fe0" stroke-width="2"/><text x="565" y="0" class="leg">Game logic · Go engine</text>
+    <rect x="740" y="-11" width="13" height="13" rx="2" fill="none" stroke="#9aa4b2" stroke-width="2"/><text x="760" y="0" class="leg">Backend &amp; dashboard data · NestJS</text>
+    <rect x="1035" y="-11" width="13" height="13" rx="2" fill="none" stroke="#e0667a" stroke-width="2"/><text x="1055" y="0" class="leg">Try-out analysis</text>
+  </g>
+
+  <!-- zones -->
+  <rect class="zone" x="30" y="60" width="690" height="460" rx="12"/>
+  <text class="zlabel" x="50" y="88">BROWSER · REACT + TS · web/</text>
+  <rect class="zone" x="760" y="60" width="610" height="460" rx="12"/>
+  <text class="zlabel" x="780" y="88">MACHINE 1 · DOCKER COMPOSE · api/</text>
+  <rect class="zone" x="760" y="560" width="610" height="340" rx="12"/>
+  <text class="zlabel" x="780" y="888">MACHINE 2 · PRIVATE NETWORK · engine/</text>
+  <rect class="zone" x="30" y="560" width="690" height="340" rx="12"/>
+  <text class="zlabel" x="50" y="888">TEAM LAPTOPS / COLAB · PYTHON · ml/</text>
+
+  <!-- browser boxes -->
+  <rect x="60" y="110" width="290" height="95" rx="10" fill="#123a37" stroke="#2ec4b0" stroke-width="3"/>
+  <text class="t" x="80" y="148">Game client</text>
+  <text class="s" x="80" y="174">4 modes · slots · tray · stars</text>
+
+  <rect x="60" y="265" width="290" height="105" rx="10" fill="#161b22" stroke="#2ec4b0" stroke-width="2"/>
+  <text class="t" x="80" y="303">Handwriting canvas</text>
+  <text class="s" x="80" y="328">finger strokes → lists of points</text>
+  <text class="s" x="80" y="348">used by Trace and Write</text>
+
+  <rect x="400" y="110" width="290" height="95" rx="10" fill="#161b22" stroke="#9aa4b2" stroke-width="2"/>
+  <text class="t" x="420" y="148">Dashboard &amp; report</text>
+  <text class="s" x="420" y="174">teacher class view · parent report</text>
+
+  <rect x="400" y="400" width="290" height="95" rx="10" fill="#161b22" stroke="#2ec4b0" stroke-width="2"/>
+  <text class="t" x="420" y="438">API client</text>
+  <text class="s" x="420" y="464">generated from OpenAPI · retries</text>
+
+  <!-- machine 1 boxes -->
+  <rect x="790" y="110" width="550" height="95" rx="10" fill="#161b22" stroke="#9aa4b2" stroke-width="2"/>
+  <text class="t" x="810" y="148">NestJS API</text>
+  <text class="s" x="810" y="174">Fastify · auth, classes, consent, saving, dashboard data</text>
+  <text class="s" x="810" y="193">only one that uses the database and calls the engine</text>
+
+  <rect x="790" y="265" width="255" height="120" rx="10" fill="#161b22" stroke="#9aa4b2" stroke-width="2"/>
+  <text class="t" x="810" y="303">PostgreSQL</text>
+  <text class="s" x="810" y="328">classes · children · sessions</text>
+  <text class="s" x="810" y="348">attempts · strokes · mastery</text>
+
+  <rect x="1085" y="265" width="255" height="120" rx="10" fill="#3a2f1a" stroke="#f0a030" stroke-width="3"/>
+  <text class="t" x="1105" y="303">Content pack</text>
+  <text class="s" x="1105" y="328">content/: words.json</text>
+  <text class="s" x="1105" y="348">audio · pictures</text>
+
+  <!-- machine 2 -->
+  <rect x="790" y="610" width="550" height="115" rx="10" fill="#161b22" stroke="#4f8fe0" stroke-width="3"/>
+  <text class="t" x="810" y="648">Go game engine (stateless)</text>
+  <text class="s" x="810" y="674">judge answers · mastery (BKT) · next word, decoys, hints</text>
+  <text class="s" x="810" y="694">trace score · handwriting model (stretch)</text>
+
+  <!-- ml -->
+  <rect x="60" y="610" width="290" height="125" rx="10" fill="#161b22" stroke="#a38be0" stroke-width="2"/>
+  <text class="t" x="80" y="648">Model training (stretch)</text>
+  <text class="s" x="80" y="674">children's strokes</text>
+  <text class="s" x="80" y="694">fine-tune model</text>
+  <text class="s" x="80" y="714">export → ONNX</text>
+
+  <rect x="400" y="610" width="290" height="125" rx="10" fill="#161b22" stroke="#e0667a" stroke-width="2"/>
+  <text class="t" x="420" y="648">Try-out analysis</text>
+  <text class="s" x="420" y="674">accuracy per letter piece</text>
+  <text class="s" x="420" y="694">learning curves</text>
+  <text class="s" x="420" y="714">charts for the report</text>
+
+  <!-- arrows: browser -->
+  <path class="ln" d="M205,265 V205" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text class="lbl" x="215" y="240">strokes</text>
+  <path class="ln" d="M350,170 H372 V430 H400" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text class="lbl" x="364" y="398" text-anchor="end">answers →</text>
+  <text class="lbl" x="364" y="414" text-anchor="end">← result, next word</text>
+  <path class="ln" d="M545,205 V400" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text class="lbl" x="537" y="305" text-anchor="end">class &amp; report data</text>
+
+  <!-- browser -> api -->
+  <path class="ln" d="M690,447 H740 V160 H790" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text class="lbl" x="733" y="300" text-anchor="end">HTTPS</text>
+  <text class="lbl" x="733" y="316" text-anchor="end">REST</text>
+
+  <!-- api -> db, content -->
+  <path class="ln" d="M917,205 V265" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text class="lbl" x="925" y="240">TypeORM</text>
+  <path class="ln" d="M1212,205 V265" marker-end="url(#a)"/>
+  <text class="lbl" x="1220" y="240">serves /content</text>
+
+  <!-- api -> engine -->
+  <path class="ln" d="M1065,205 V610" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text class="lbl" x="1073" y="440">/v1 API ·</text>
+  <text class="lbl" x="1073" y="456">Bearer ENGINE_KEY</text>
+
+  <!-- content -> engine -->
+  <path class="ln dash" d="M1290,385 V610" marker-end="url(#a)"/>
+  <text class="lbl" x="1282" y="480" text-anchor="end">words.json</text>
+  <text class="lbl" x="1282" y="496" text-anchor="end">copied at build</text>
+
+  <!-- export to ml -->
+  <path class="ln" d="M790,190 H765 V538 H545 V610" marker-end="url(#a)"/>
+  <path class="ln" d="M545,538 H205 V610" marker-end="url(#a)"/>
+  <text class="lbl" x="235" y="530">export: strokes + attempts</text>
+
+  <!-- model -> engine -->
+  <path class="ln dash" d="M205,735 V840 H1065 V725" marker-end="url(#a)"/>
+  <text class="lbl" x="420" y="832">new model: model.onnx + labels.json</text>
+</svg>
+</body></html>
