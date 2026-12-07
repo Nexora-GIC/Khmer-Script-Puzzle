@@ -9,6 +9,7 @@ import (
 	"os"
 
 	"example.com/engine/internal/auth"
+	"example.com/engine/internal/content"
 )
 
 // engineVersion is returned on every response and stored on each attempt by the api,
@@ -22,21 +23,28 @@ func main() {
 		log.Fatal("ENGINE_KEY is required")
 	}
 
-	// TODO: load content (CONTENT_PATH) and model (MODEL_PATH) once, here, before serving.
-	// Until a model exists the engine still starts; /healthz says "missing".
-	modelPath := getenv("MODEL_PATH", "../ml/out/model.onnx")
+	// Content and model are loaded once, here, before serving.
+	// Bad words.json → the engine refuses to start and lists every problem.
 	contentPath := getenv("CONTENT_PATH", "../api/content/words.json")
-	model, content := fileStatus(modelPath), fileStatus(contentPath)
-	log.Printf("model %s (%s), content %s (%s)", model, modelPath, content, contentPath)
+	words, err := content.Load(contentPath)
+	if err != nil {
+		log.Fatalf("content: %v", err)
+	}
+	log.Printf("content %s: %d words (%s)", words.Version, len(words.Words), contentPath)
+
+	// TODO: load the model (MODEL_PATH). Until a model exists the engine still starts; /healthz says "missing".
+	modelPath := getenv("MODEL_PATH", "../ml/out/model.onnx")
+	model := fileStatus(modelPath)
+	log.Printf("model %s (%s)", model, modelPath)
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(map[string]string{
-			"status":        "ok",
-			"engineVersion": engineVersion,
-			"model":         model,
-			"content":       content,
+			"status":         "ok",
+			"engineVersion":  engineVersion,
+			"contentVersion": words.Version,
+			"model":          model,
 		})
 	})
 	// /v1/* routes are registered from internal/api (generated from api/engine.yaml).

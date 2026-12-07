@@ -69,7 +69,7 @@ System
 - [ ] Handwriting plan: list of letter pieces, which Hugging Face models to test, how we collect samples · 2026-12-02 to 2026-12-05
 
 First code
-- [ ] Docker setup: the whole system starts with one command on every member's laptop · 2026-11-30 to 2026-12-07
+- [x] Docker setup: the whole system starts with one command on every member's laptop · 2026-11-30 to 2026-12-07
 - [ ] CI: build and test web, api and engine on every pull request · 2026-12-06 to 2026-12-07
 - [ ] First database tables and migration (users, classes, children) · 2026-12-06 to 2026-12-07
 - [ ] Engine loads the words and judges a Tap answer (first version, with tests) · 2026-12-06 to 2026-12-07

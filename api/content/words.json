@@ -1,4 +1,52 @@
 {
-  "version": 0,
-  "words": []
+  "words": [
+    {
+      "id": "hand",
+      "text": "ដៃ",
+      "level": 1,
+      "slots": [
+        { "kind": "consonant", "piece": "ដ" },
+        { "kind": "vowel", "piece": "ៃ" }
+      ],
+      "picture": "hand.png",
+      "audio": "hand.mp3"
+    },
+    {
+      "id": "fish",
+      "text": "ត្រី",
+      "level": 1,
+      "slots": [
+        { "kind": "consonant", "piece": "ត" },
+        { "kind": "subscript", "piece": "្រ" },
+        { "kind": "vowel", "piece": "ី" }
+      ],
+      "picture": "fish.png",
+      "audio": "fish.mp3"
+    },
+    {
+      "id": "water",
+      "text": "ទឹក",
+      "level": 1,
+      "slots": [
+        { "kind": "consonant", "piece": "ទ" },
+        { "kind": "vowel", "piece": "ឹ" },
+        { "kind": "consonant", "piece": "ក" }
+      ],
+      "picture": "water.png",
+      "audio": "water.mp3"
+    },
+    {
+      "id": "elephant",
+      "text": "ដំរី",
+      "level": 2,
+      "slots": [
+        { "kind": "consonant", "piece": "ដ" },
+        { "kind": "sign", "piece": "ំ" },
+        { "kind": "consonant", "piece": "រ" },
+        { "kind": "vowel", "piece": "ី" }
+      ],
+      "picture": "elephant.png",
+      "audio": "elephant.mp3"
+    }
+  ]
 }

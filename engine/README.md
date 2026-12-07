@@ -21,10 +21,11 @@ decoys, mode and hints, awards stars and unlocks, and builds practise recommenda
 | preprocess test cases | `internal/recognize/testdata/preprocess_cases.json` (committed, copied from `ml/out/`) | — |
 
 Missing model → the engine still starts; `/healthz` shows `"model":"missing"`.
+Bad or missing `words.json` → the engine refuses to start and lists every problem (format: `api/content/README.md`).
 A new model or content = rebuild the image + restart. Never during the trial.
 
 ## Run
-Locally everything runs from the root: `docker compose up --watch`. Without Docker:
+Locally everything runs from the root: `docker compose up --watch --build`. Without Docker:
 ```sh
 make test
 make run            # ENGINE_KEY=dev-key, listens on :8180

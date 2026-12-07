@@ -16,7 +16,7 @@ dashboard & report data, exports, serving content files.
 - `content/` is the source of truth for game content; `words.json` is copied into the engine at build.
 
 ## Run
-Locally everything runs from the root: `docker compose up --watch`
+Locally everything runs from the root: `docker compose up --watch --build`
 (http://localhost:3100/health, Swagger at /docs). Run scripts inside the container:
 `docker compose exec api npm run migration:run`.
 
