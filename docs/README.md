@@ -7,4 +7,4 @@ Design documents for the Khmer script-building puzzle. The project plan is in [.
 | [user-stories.md](user-stories.md) | User stories for child, teacher and parent | T39 | To do |
 | [architecture/](architecture/) | System architecture diagram | T40 | To do |
 | [wireframes/](wireframes/) | Game screens (Match, Tap, Trace, Write); login, teacher dashboard, parent report | T41, T42 | To do |
-| [database/](database/) | Database design (ERD) | T43 | To do |
+| [database/](database/) | Database design (ERD) | T43 | Done |

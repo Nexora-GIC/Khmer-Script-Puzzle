@@ -62,17 +62,17 @@ User experience
 System
 - [x] System architecture diagram · 2026-12-02 to 2026-12-03
 - [ ] Cloud architecture on AWS (which service runs what) · 2026-12-03 to 2026-12-05
-- [ ] Database design (ERD) · 2026-12-02 to 2026-12-04
-- [ ] Word format (`words.json`: word, pieces, picture, audio, level) · 2026-12-02 to 2026-12-04
-- [ ] Engine API contract (`engine.yaml`): child state, judge request and response, stroke format · 2026-12-03 to 2026-12-05
+- [x] Database design (ERD) · 2026-12-02 to 2026-12-04
+- [x] Word format (`words.json`: word, pieces, picture, audio, level) · 2026-12-02 to 2026-12-04
+- [x] Engine API contract (`engine.yaml`): child state, judge request and response, stroke format · 2026-12-03 to 2026-12-05
 - [ ] API contract for the web: login, words, sessions, attempts · 2026-12-03 to 2026-12-05
 - [ ] Handwriting plan: list of letter pieces, which Hugging Face models to test, how we collect samples · 2026-12-02 to 2026-12-05
 
 First code
 - [x] Docker setup: the whole system starts with one command on every member's laptop · 2026-11-30 to 2026-12-07
 - [ ] CI: build and test web, api and engine on every pull request · 2026-12-06 to 2026-12-07
-- [ ] First database tables and migration (users, classes, children) · 2026-12-06 to 2026-12-07
-- [ ] Engine loads the words and judges a Tap answer (first version, with tests) · 2026-12-06 to 2026-12-07
+- [x] First database tables and migration (users, classes, children) · 2026-12-06 to 2026-12-07
+- [x] Engine loads the words and judges a Tap answer (first version, with tests) · 2026-12-06 to 2026-12-07
 - [ ] Images of every letter piece made from Khmer fonts · 2026-12-06 to 2026-12-07
 - [ ] Game screen layout with sample data: picture, audio button, piece slots · 2026-12-06 to 2026-12-07
 - [ ] Login screen layout · 2026-12-06 to 2026-12-07

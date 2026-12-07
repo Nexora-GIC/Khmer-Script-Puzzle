@@ -1,5 +1,5 @@
 # Database design (ERD)
 
-Due 2026-12-02
+![ERD](erd.png)
 
-_ERD image or diagram and table notes go here._
+Source: [erd.dbml](erd.dbml) (paste into dbdiagram.io to edit, then export to PNG).
