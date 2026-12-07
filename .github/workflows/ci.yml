@@ -27,8 +27,9 @@ jobs:
           go-version-file: engine/go.mod
           cache-dependency-path: engine/go.mod
       - name: Generated code matches engine.yaml
+        # make gen downloads oapi-codegen; retry so a network blip doesn't fail the PR.
         run: |
-          make gen
+          for try in 1 2 3; do make gen && break; [ $try = 3 ] && exit 1; sleep 15; done
           git diff --exit-code -- internal || { echo "::error::engine.yaml changed: run 'make gen' in engine/ and commit the result"; exit 1; }
       - run: go vet ./...
       - run: go test ./...
