@@ -15,7 +15,7 @@ async function bootstrap() {
 
   const doc = SwaggerModule.createDocument(
     app,
-    new DocumentBuilder().setTitle('api').setVersion('0.0.0').build(),
+    new DocumentBuilder().setTitle('api').setVersion('0.1.0').addCookieAuth('session').build(),
   );
   SwaggerModule.setup('docs', app, doc);
   // The web repo generates its typed client from this file (npm run gen:api there).

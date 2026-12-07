@@ -30,6 +30,7 @@ Table sessions {
   id uuid [pk]
   child_id uuid [not null]
   app_version text [not null]
+  current_question jsonb [note: 'question waiting for an answer; null when ended']
   started_at timestamptz [not null, default: `now()`]
   ended_at timestamptz
 }

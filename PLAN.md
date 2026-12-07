@@ -65,7 +65,7 @@ System
 - [x] Database design (ERD) · 2026-12-02 to 2026-12-04
 - [x] Word format (`words.json`: word, pieces, picture, audio, level) · 2026-12-02 to 2026-12-04
 - [x] Engine API contract (`engine.yaml`): child state, judge request and response, stroke format · 2026-12-03 to 2026-12-05
-- [ ] API contract for the web: login, words, sessions, attempts · 2026-12-03 to 2026-12-05
+- [x] API contract for the web: login, words, sessions, attempts · 2026-12-03 to 2026-12-05
 - [ ] Handwriting plan: list of letter pieces, which Hugging Face models to test, how we collect samples · 2026-12-02 to 2026-12-05
 
 First code
