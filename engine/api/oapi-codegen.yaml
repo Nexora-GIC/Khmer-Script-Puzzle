@@ -1,5 +1,8 @@
+# HTTP layer only (routes + ServerInterface). Types are in oapi-codegen-types.yaml.
 package: api
 generate:
   std-http-server: true
-  models: true
 output: internal/api/gen.go
+additional-imports:
+  - package: example.com/engine/internal/contract
+    alias: .

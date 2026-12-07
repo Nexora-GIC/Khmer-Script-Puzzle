@@ -1,13 +1,17 @@
 # The api ↔ engine contract. Source of truth for both sides:
-#   engine: `make gen` → internal/api/gen.go (oapi-codegen)
+#   engine: `make gen` → internal/contract/gen.go (types) + internal/api/gen.go (routes), committed
 #   api:    `npm run gen:engine` → src/engine/generated/engine.d.ts (openapi-typescript)
+# Change this file → regenerate both in the same commit.
 #
 # Rule: the engine is a pure function. Every call carries the child's current state;
 # the response carries the new state. The engine stores nothing, so retries are safe.
+#
+# Words and pieces are the ids/strings from api/content/words.json.
+# Slot numbers are 0-based positions in a word's `slots` list.
 openapi: 3.0.3
 info:
   title: engine
-  version: 0.0.0
+  version: 0.1.0
 servers:
   - url: http://localhost:8180
 security:
@@ -15,6 +19,7 @@ security:
 paths:
   /healthz:
     get:
+      operationId: health
       security: []
       responses:
         "200":
@@ -22,9 +27,26 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Health" }
+  /v1/next:
+    post:
+      operationId: next
+      summary: First question of a session (no answer to judge yet)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NextRequest" }
+      responses:
+        "200":
+          description: The question to show
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NextResponse" }
+        "400": { $ref: "#/components/responses/Error" }
   /v1/attempts/judge:
     post:
-      summary: Judge one answer, update mastery, pick the next word
+      operationId: judge
+      summary: Judge one answer (any mode), update the child state, pick the next question
       requestBody:
         required: true
         content:
@@ -36,22 +58,10 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/JudgeResponse" }
-  /v1/trace/score:
-    post:
-      summary: Score a traced stroke against the outline
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { type: object, description: "TODO" }
-      responses:
-        "200":
-          description: Score
-          content:
-            application/json:
-              schema: { type: object, description: "TODO" }
+        "400": { $ref: "#/components/responses/Error" }
   /v1/recommend:
     post:
+      operationId: recommend
       summary: What the child should practise (parent report)
       requestBody:
         required: true
@@ -63,42 +73,189 @@ paths:
           description: Recommendations
           content:
             application/json:
-              schema: { type: object, description: "TODO" }
+              schema: { type: object, description: "TODO (Sprint 4)" }
 components:
   securitySchemes:
     bearer:
       type: http
       scheme: bearer
+  responses:
+    Error:
+      description: Bad request (unknown word, slot out of range, …)
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
   schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+
     Health:
       type: object
-      required: [status, engineVersion]
+      required: [status, engineVersion, contentVersion, modelVersion]
       properties:
-        status: { type: string }
+        status: { type: string, example: ok }
         engineVersion: { type: string }
-        modelVersion: { type: string }
         contentVersion: { type: string }
+        modelVersion: { type: string, description: '"missing" until ml/out/model.onnx exists' }
+
     Versions:
       type: object
+      description: Stored with every attempt, to prove nothing changed during the trial.
       required: [engineVersion, modelVersion, contentVersion]
       properties:
         engineVersion: { type: string }
         modelVersion: { type: string, description: "model file name + hash" }
         contentVersion: { type: string, description: "words.json hash" }
+
     ChildState:
       type: object
-      description: "TODO: per-piece mastery + confusion counts. Stored by the api, never by the engine."
+      description: >
+        Everything the engine knows about one child. Stored by the api, never by the engine.
+        A new child starts as {"level":1,"pieces":{},"confusions":{},"recentWords":[]}.
+      required: [level, pieces, confusions, recentWords]
+      properties:
+        level:
+          type: integer
+          minimum: 1
+          description: Highest unlocked level; words up to this level can be asked.
+        pieces:
+          type: object
+          description: Per piece (e.g. "្រ").
+          additionalProperties: { $ref: "#/components/schemas/PieceState" }
+        confusions:
+          type: object
+          description: 'Asked piece → given piece → count. {"្រ":{"្ល":2}} = gave ្ល twice when ្រ was asked.'
+          additionalProperties:
+            type: object
+            additionalProperties: { type: integer }
+        recentWords:
+          type: array
+          description: Last word ids asked, newest last, so they are not repeated too soon.
+          items: { type: string }
+
+    PieceState:
+      type: object
+      required: [mastery, seen, correct]
+      properties:
+        mastery: { type: number, minimum: 0, maximum: 1, description: "Chance the child knows it (BKT)" }
+        seen: { type: integer, minimum: 0 }
+        correct: { type: integer, minimum: 0 }
+
+    Mode:
+      type: string
+      enum: [match, tap, trace, write]
+
+    Question:
+      type: object
+      description: >
+        What to show. The api keeps it and sends it back with the answer
+        (the engine does not remember it).
+      required: [wordId, mode, blankSlots, choices]
+      properties:
+        wordId: { type: string }
+        mode: { $ref: "#/components/schemas/Mode" }
+        blankSlots:
+          type: array
+          description: Slots the child fills. Empty in match.
+          items: { type: integer, minimum: 0 }
+        choices:
+          type: array
+          description: >
+            match: word ids whose pictures are shown (one is wordId).
+            tap: pieces offered (the right ones + decoys), in display order.
+            trace, write: empty.
+          items: { type: string }
+        hint: { type: string, description: "Piece to highlight, if the child needs help" }
+
+    Answer:
+      type: object
+      description: >
+        match: pickedWordId. tap: slots[].piece. trace, write: slots[].strokes.
+      properties:
+        pickedWordId: { type: string }
+        slots:
+          type: array
+          items: { $ref: "#/components/schemas/SlotAnswer" }
+
+    SlotAnswer:
+      type: object
+      required: [slot]
+      properties:
+        slot: { type: integer, minimum: 0 }
+        piece: { type: string, description: "tap: the piece placed in this slot" }
+        strokes:
+          type: array
+          description: "trace, write: what the child drew in this slot"
+          items: { $ref: "#/components/schemas/Stroke" }
+
+    Stroke:
+      type: array
+      description: >
+        One finger/pen down → up. Points are [x, y, ms]: x and y from 0 to 1 inside the
+        slot's box (0,0 = top left), ms since the first point of the first stroke.
+      minItems: 1
+      items:
+        type: array
+        minItems: 3
+        maxItems: 3
+        items: { type: number }
+
+    NextRequest:
+      type: object
+      required: [childState]
+      properties:
+        childState: { $ref: "#/components/schemas/ChildState" }
+
+    NextResponse:
+      type: object
+      required: [question, versions]
+      properties:
+        question: { $ref: "#/components/schemas/Question" }
+        versions: { $ref: "#/components/schemas/Versions" }
+
     JudgeRequest:
       type: object
-      required: [attemptId, childState]
+      required: [attemptId, childState, question, answer]
       properties:
-        attemptId: { type: string, format: uuid }
+        attemptId: { type: string, description: "UUID made by the api; unique per answer" }
         childState: { $ref: "#/components/schemas/ChildState" }
-        # TODO: wordId, mode, slot answers / strokes
+        question: { $ref: "#/components/schemas/Question" }
+        answer: { $ref: "#/components/schemas/Answer" }
+
     JudgeResponse:
       type: object
-      required: [versions, childState]
+      required: [attemptId, correct, slots, childState, next, versions]
       properties:
-        versions: { $ref: "#/components/schemas/Versions" }
+        attemptId: { type: string }
+        correct: { type: boolean, description: "Whole answer right" }
+        slots:
+          type: array
+          description: One per blank slot (empty in match).
+          items: { $ref: "#/components/schemas/SlotResult" }
         childState: { $ref: "#/components/schemas/ChildState" }
-        # TODO: correct, per-slot result, guesses + confidence, next word, decoys, mode, hints, stars
+        next: { $ref: "#/components/schemas/Question" }
+        versions: { $ref: "#/components/schemas/Versions" }
+
+    SlotResult:
+      type: object
+      required: [slot, correct, expected]
+      properties:
+        slot: { type: integer, minimum: 0 }
+        correct: { type: boolean }
+        expected: { type: string, description: "The right piece" }
+        given: { type: string, description: "tap: piece placed. write: model's top guess." }
+        score: { type: number, minimum: 0, maximum: 1, description: "trace: how closely the outline was followed" }
+        guesses:
+          type: array
+          description: "write: model's top guesses, best first"
+          items: { $ref: "#/components/schemas/Guess" }
+
+    Guess:
+      type: object
+      required: [piece, confidence]
+      properties:
+        piece: { type: string }
+        confidence: { type: number, minimum: 0, maximum: 1 }

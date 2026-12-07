@@ -1,4 +1,4 @@
-# LOCAL DEV — everything on one machine:   docker compose up --watch
+# LOCAL DEV — everything on one machine:   docker compose up --watch --build
 # Production is split: api/docker-compose.yml on machine 1, engine image on machine 2.
 #
 # api + web: the repo is mounted, so saving a file reloads (Nest watch / Vite HMR).

@@ -1,0 +1,67 @@
+Table users {
+  id uuid [pk]
+  email text [unique, not null]
+  password_hash text [not null]
+  name text [not null]
+  created_at timestamptz [not null, default: `now()`]
+  Note: 'Teachers. Parents have no account: they use the child parent code.'
+}
+
+Table classes {
+  id uuid [pk]
+  teacher_id uuid [not null]
+  name text [not null]
+  created_at timestamptz [not null, default: `now()`]
+}
+
+Table children {
+  id uuid [pk]
+  class_id uuid [not null]
+  first_name text [not null]
+  avatar text [not null]
+  consent boolean [not null, default: false]
+  consent_at timestamptz
+  parent_code_hash text [unique]
+  state jsonb [not null, note: 'Engine ChildState, stored as is']
+  created_at timestamptz [not null, default: `now()`]
+}
+
+Table sessions {
+  id uuid [pk]
+  child_id uuid [not null]
+  app_version text [not null]
+  current_question jsonb [note: 'question waiting for an answer; null when ended']
+  started_at timestamptz [not null, default: `now()`]
+  ended_at timestamptz
+}
+
+Table attempts {
+  id uuid [pk, note: '= attemptId sent to the engine']
+  session_id uuid [not null]
+  child_id uuid [not null]
+  word_id text [not null, note: 'id in words.json']
+  mode text [not null, note: 'match | tap | trace | write']
+  question jsonb [not null]
+  answer jsonb [not null, note: 'strokes inside for trace/write']
+  correct boolean [not null]
+  slots jsonb [not null, note: 'per-slot result']
+  engine_version text [not null]
+  model_version text [not null]
+  content_version text [not null]
+  created_at timestamptz [not null, default: `now()`]
+}
+
+Table samples {
+  id uuid [pk]
+  child_id uuid [note: 'null = team sample']
+  piece text [not null, note: 'piece from words.json']
+  strokes jsonb [not null]
+  created_at timestamptz [not null, default: `now()`]
+}
+
+Ref: classes.teacher_id > users.id
+Ref: children.class_id > classes.id [delete: cascade]
+Ref: sessions.child_id > children.id [delete: cascade]
+Ref: attempts.session_id > sessions.id [delete: cascade]
+Ref: attempts.child_id > children.id [delete: cascade]
+Ref: samples.child_id > children.id [delete: cascade]

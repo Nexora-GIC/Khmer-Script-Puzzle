@@ -11,7 +11,7 @@ Responsive: phone, tablet, laptop. Online only.
 - Product name lives only in `src/config.ts` (`APP_NAME`).
 
 ## Run
-Locally everything runs from the root: `docker compose up --watch` → http://localhost:5180
+Locally everything runs from the root: `docker compose up --watch --build` → http://localhost:5180
 (`/api/*` is proxied to the api). Typed api client, once the api is up:
 `docker compose exec web npm run gen:api`.
 

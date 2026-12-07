@@ -36,7 +36,7 @@ for editor support, `make test`, and `ml/`.)
 
 ### Run
 ```sh
-docker compose up --watch
+docker compose up --watch --build
 ```
 First start takes a few minutes (downloads ONNX Runtime + npm packages). After that it's quick.
 
@@ -58,13 +58,13 @@ Some changes need one command:
 |---|---|
 | Added an npm package (api or web) | `docker compose restart api` (or `web`) |
 | Changed `engine/api/engine.yaml` | `docker compose restart api` (regenerates the engine client) |
-| Changed a Dockerfile or `docker-compose.yml` | `docker compose up --watch --build` |
+| Changed a Dockerfile or `docker-compose.yml` | stop (Ctrl+C) and start again |
 | Added a database migration | `docker compose exec api npm run migration:run` |
 
 ### Check it works
 | Open | Expect |
 |---|---|
-| http://localhost:8180/healthz | `"status":"ok"`, `"model":"missing"` until `ml/out/model.onnx` exists |
+| http://localhost:8180/healthz | `"status":"ok"`, `"modelVersion":"missing"` until `ml/out/model.onnx` exists |
 | http://localhost:3100/health | `"engine":{"status":"ok", ...}` — `docker compose stop engine` and it says `"down"` |
 | http://localhost:3100/docs | Swagger page for the api |
 | http://localhost:5180 | Web app; tab title = `APP_NAME` from `web/src/config.ts` |

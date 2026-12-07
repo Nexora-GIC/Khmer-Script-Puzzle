@@ -1,0 +1,139 @@
+package planner
+
+import (
+	"fmt"
+	"slices"
+	"testing"
+
+	"example.com/engine/internal/content"
+	"example.com/engine/internal/contract"
+)
+
+func load(t *testing.T) *content.Content {
+	t.Helper()
+	c, err := content.Load("../../../api/content/words.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return c
+}
+
+func child() contract.ChildState {
+	return contract.ChildState{Level: 1, Pieces: map[string]contract.PieceState{}, Confusions: map[string]map[string]int{}}
+}
+
+func TestDecoys(t *testing.T) {
+	for correct, want := range []int{1, 1, 2, 2, 3, 3} {
+		if got := Decoys(contract.PieceState{Correct: correct}); got != want {
+			t.Errorf("correct %d: %d decoys, want %d", correct, got, want)
+		}
+	}
+}
+
+// Over many seeds: every question is valid.
+func TestNextTapAlwaysValid(t *testing.T) {
+	c := load(t)
+	for i := range 200 {
+		q := NextTap(c, child(), Seed(fmt.Sprint(i)))
+		w, ok := c.Word(q.WordId)
+		if !ok || w.Level > 1 {
+			t.Fatalf("seed %d: word %q not allowed", i, q.WordId)
+		}
+		want := w.Slots[q.BlankSlots[0]]
+		if n := countOf(q.Choices, want.Piece); n != 1 {
+			t.Fatalf("seed %d: right piece appears %d times in %q", i, n, q.Choices)
+		}
+		for _, p := range q.Choices {
+			if !slices.Contains(c.Inventory(want.Kind), p) {
+				t.Fatalf("seed %d: decoy %q is not a %s", i, p, want.Kind)
+			}
+		}
+		if len(slices.Compact(slices.Sorted(slices.Values(q.Choices)))) != len(q.Choices) {
+			t.Fatalf("seed %d: duplicate choices %q", i, q.Choices)
+		}
+	}
+}
+
+func TestSameSeedSameQuestion(t *testing.T) {
+	c := load(t)
+	a := NextTap(c, child(), Seed("x"))
+	b := NextTap(c, child(), Seed("x"))
+	if fmt.Sprint(a) != fmt.Sprint(b) {
+		t.Errorf("%v != %v", a, b)
+	}
+}
+
+func TestAvoidsRecentWords(t *testing.T) {
+	c := load(t)
+	st := child()
+	st.RecentWords = []string{"hand", "water"} // level 1 = hand, fish, water
+	for i := range 50 {
+		if q := NextTap(c, st, Seed(fmt.Sprint(i))); q.WordId != "fish" {
+			t.Fatalf("seed %d: got %q, want fish", i, q.WordId)
+		}
+	}
+	st.RecentWords = []string{"fish", "hand", "water"} // all recent: still gives a word
+	if q := NextTap(c, st, Seed("y")); q.WordId == "" || q.WordId == "elephant" {
+		t.Errorf("got %q", q.WordId)
+	}
+}
+
+func TestBlanksWeakestPiece(t *testing.T) {
+	c := load(t)
+	st := child()
+	st.RecentWords = []string{"hand", "water"} // force fish = ត ្រ ី
+	st.Pieces["ត"] = contract.PieceState{Seen: 5, Correct: 5}
+	st.Pieces["ី"] = contract.PieceState{Seen: 5, Correct: 5}
+	st.Pieces["្រ"] = contract.PieceState{Seen: 5, Correct: 1}
+	if q := NextTap(c, st, Seed("z")); q.BlankSlots[0] != 1 {
+		t.Errorf("blanked slot %d, want 1 (្រ, the weakest)", q.BlankSlots[0])
+	}
+}
+
+func TestConfusedPieceIsDecoy(t *testing.T) {
+	c := load(t)
+	st := child()
+	st.RecentWords = []string{"hand", "water"}
+	st.Pieces["ត"] = contract.PieceState{Seen: 5, Correct: 5}
+	st.Pieces["ី"] = contract.PieceState{Seen: 5, Correct: 5}
+	st.Pieces["្រ"] = contract.PieceState{Seen: 5, Correct: 1}
+	st.Confusions["្រ"] = map[string]int{"្ល": 3, "្ក": 1}
+	for i := range 20 {
+		q := NextTap(c, st, Seed(fmt.Sprint(i)))
+		if !slices.Contains(q.Choices, "្ល") || len(q.Choices) != 2 {
+			t.Fatalf("seed %d: choices %q, want ្រ + ្ល (most confused)", i, q.Choices)
+		}
+	}
+}
+
+func TestRemember(t *testing.T) {
+	got := Remember([]string{"a", "b", "c", "d", "e"}, "f")
+	if !slices.Equal(got, []string{"b", "c", "d", "e", "f"}) {
+		t.Errorf("got %v", got)
+	}
+}
+
+func countOf(s []string, v string) (n int) {
+	for _, x := range s {
+		if x == v {
+			n++
+		}
+	}
+	return n
+}
+
+func TestNeverAsksInactiveWords(t *testing.T) {
+	c, err := content.Parse([]byte(`{"words":[
+	  {"id":"hand","text":"ដៃ","level":1,"picture":"p","audio":"a","slots":[{"kind":"consonant","piece":"ដ"},{"kind":"vowel","piece":"ៃ"}]},
+	  {"id":"old","text":"ដា","level":1,"picture":"p","audio":"a","active":false,"slots":[{"kind":"consonant","piece":"ដ"},{"kind":"vowel","piece":"ា"}]}]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	st := child()
+	st.RecentWords = []string{"hand"} // even when the only active word was just asked
+	for i := range 50 {
+		if q := NextTap(c, st, Seed(fmt.Sprint(i))); q.WordId != "hand" {
+			t.Fatalf("seed %d: asked %q", i, q.WordId)
+		}
+	}
+}
