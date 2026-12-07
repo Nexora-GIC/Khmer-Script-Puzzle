@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akkhara Database ERD</title>
+<style>
+/* VOICE work: a database diagram for the lecturer and the team
+   IDEA the same dark board as docs/architecture, so all diagrams read as one set
+   PICTURE six tables with every column, foreign keys drawn as arrows to the key they point at
+   COLOUR fixed night ground #0d1117; grey accounts, teal child, blue play history, purple samples
+   TYPE DejaVu Sans / system sans, mono for types and labels, as in the repo diagram
+   LAYOUT one full-width figure, key and notes inside it; scrolls sideways under 900px */
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#0d1117;color:#c9d1d9}
+body{font:15px/1.5 "DejaVu Sans","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+figure{margin:0;padding:16px}
+.scroll{overflow-x:auto}
+svg{display:block;width:100%;min-width:900px;max-width:1400px;height:auto;margin:0 auto}
+figcaption{max-width:1400px;margin:10px auto 0;color:#8b949e;font-size:14px}
+text{font-family:"DejaVu Sans","Segoe UI",system-ui,sans-serif}
+.zone{fill:none;stroke:#3a4250;stroke-dasharray:6 5;stroke-width:1.2}
+.zlabel{fill:#8b949e;font-family:"DejaVu Sans Mono",monospace;font-size:13px;letter-spacing:1.5px}
+.t{fill:#e6edf3;font-size:17px;font-weight:700}
+.s{fill:#9aa4b2;font-size:13px}
+.c{fill:#e6edf3;font-size:14px}
+.nl{font-style:italic;fill:#c9d1d9}
+.ty{fill:#8b949e;font-family:"DejaVu Sans Mono",monospace;font-size:12px}
+.k{font-family:"DejaVu Sans Mono",monospace;font-size:11px;font-weight:700}
+.PK{fill:#f0a030}.FK{fill:#9aa4b2}.UK{fill:#2ec4b0}
+.ln{fill:none;stroke:#8b949e;stroke-width:1.6}
+.dash{stroke-dasharray:6 5}
+.leg{fill:#c9d1d9;font-size:14px}
+</style></head>
+<body>
+<figure>
+<div class="scroll">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 830" role="img" aria-label="Database: a teacher (users) has classes; a class has children; a child has sessions, attempts and handwriting samples; each attempt belongs to a session. Deleting a class deletes everything under it.">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/></marker>
+  </defs>
+  <rect width="1400" height="830" fill="#0d1117"/>
+  <rect x="50" y="30" width="270" height="178" rx="10" fill="#161b22" stroke="#9aa4b2" stroke-width="2"/>
+  <path d="M51,70 V40 a9,9 0 0 1 9,-9 H310 a9,9 0 0 1 9,9 V70 z" fill="#1c2129"/>
+  <line x1="50" y1="70" x2="320" y2="70" stroke="#9aa4b2" stroke-width="1.2"/>
+  <text class="t" x="66" y="56">users</text>
+  <text class="k PK" x="64" y="87">PK</text>
+  <text class="c" x="96" y="88">id</text>
+  <text class="ty" x="306" y="87" text-anchor="end">uuid</text>
+  <line x1="60" y1="96" x2="310" y2="96" stroke="#21262d"/>
+  <text class="k UK" x="64" y="113">UK</text>
+  <text class="c" x="96" y="114">email</text>
+  <text class="ty" x="306" y="113" text-anchor="end">text</text>
+  <line x1="60" y1="122" x2="310" y2="122" stroke="#21262d"/>
+  <text class="c" x="96" y="140">password_hash</text>
+  <text class="ty" x="306" y="139" text-anchor="end">text</text>
+  <line x1="60" y1="148" x2="310" y2="148" stroke="#21262d"/>
+  <text class="c" x="96" y="166">name</text>
+  <text class="ty" x="306" y="165" text-anchor="end">text</text>
+  <line x1="60" y1="174" x2="310" y2="174" stroke="#21262d"/>
+  <text class="c" x="96" y="192">created_at</text>
+  <text class="ty" x="306" y="191" text-anchor="end">timestamptz</text>
+  <rect x="50" y="270" width="270" height="152" rx="10" fill="#161b22" stroke="#9aa4b2" stroke-width="2"/>
+  <path d="M51,310 V280 a9,9 0 0 1 9,-9 H310 a9,9 0 0 1 9,9 V310 z" fill="#1c2129"/>
+  <line x1="50" y1="310" x2="320" y2="310" stroke="#9aa4b2" stroke-width="1.2"/>
+  <text class="t" x="66" y="296">classes</text>
+  <text class="k PK" x="64" y="327">PK</text>
+  <text class="c" x="96" y="328">id</text>
+  <text class="ty" x="306" y="327" text-anchor="end">uuid</text>
+  <line x1="60" y1="336" x2="310" y2="336" stroke="#21262d"/>
+  <text class="k FK" x="64" y="353">FK</text>
+  <text class="c" x="96" y="354">teacher_id</text>
+  <text class="ty" x="306" y="353" text-anchor="end">uuid</text>
+  <line x1="60" y1="362" x2="310" y2="362" stroke="#21262d"/>
+  <text class="c" x="96" y="380">name</text>
+  <text class="ty" x="306" y="379" text-anchor="end">text</text>
+  <line x1="60" y1="388" x2="310" y2="388" stroke="#21262d"/>
+  <text class="c" x="96" y="406">created_at</text>
+  <text class="ty" x="306" y="405" text-anchor="end">timestamptz</text>
+  <rect x="400" y="30" width="270" height="282" rx="10" fill="#161b22" stroke="#2ec4b0" stroke-width="2"/>
+  <path d="M401,70 V40 a9,9 0 0 1 9,-9 H660 a9,9 0 0 1 9,9 V70 z" fill="#123a37"/>
+  <line x1="400" y1="70" x2="670" y2="70" stroke="#2ec4b0" stroke-width="1.2"/>
+  <text class="t" x="416" y="56">children</text>
+  <text class="k PK" x="414" y="87">PK</text>
+  <text class="c" x="446" y="88">id</text>
+  <text class="ty" x="656" y="87" text-anchor="end">uuid</text>
+  <line x1="410" y1="96" x2="660" y2="96" stroke="#21262d"/>
+  <text class="k FK" x="414" y="113">FK</text>
+  <text class="c" x="446" y="114">class_id</text>
+  <text class="ty" x="656" y="113" text-anchor="end">uuid</text>
+  <line x1="410" y1="122" x2="660" y2="122" stroke="#21262d"/>
+  <text class="c" x="446" y="140">first_name</text>
+  <text class="ty" x="656" y="139" text-anchor="end">text</text>
+  <line x1="410" y1="148" x2="660" y2="148" stroke="#21262d"/>
+  <text class="c" x="446" y="166">avatar</text>
+  <text class="ty" x="656" y="165" text-anchor="end">text</text>
+  <line x1="410" y1="174" x2="660" y2="174" stroke="#21262d"/>
+  <text class="c" x="446" y="192">consent</text>
+  <text class="ty" x="656" y="191" text-anchor="end">boolean</text>
+  <line x1="410" y1="200" x2="660" y2="200" stroke="#21262d"/>
+  <text class="c nl" x="446" y="218">consent_at</text>
+  <text class="ty" x="656" y="217" text-anchor="end">timestamptz</text>
+  <line x1="410" y1="226" x2="660" y2="226" stroke="#21262d"/>
+  <text class="k UK" x="414" y="243">UK</text>
+  <text class="c nl" x="446" y="244">parent_code_hash</text>
+  <text class="ty" x="656" y="243" text-anchor="end">text</text>
+  <line x1="410" y1="252" x2="660" y2="252" stroke="#21262d"/>
+  <text class="c" x="446" y="270">state</text>
+  <text class="ty" x="656" y="269" text-anchor="end">jsonb</text>
+  <line x1="410" y1="278" x2="660" y2="278" stroke="#21262d"/>
+  <text class="c" x="446" y="296">created_at</text>
+  <text class="ty" x="656" y="295" text-anchor="end">timestamptz</text>
+  <rect x="400" y="380" width="270" height="178" rx="10" fill="#161b22" stroke="#a38be0" stroke-width="2"/>
+  <path d="M401,420 V390 a9,9 0 0 1 9,-9 H660 a9,9 0 0 1 9,9 V420 z" fill="#211c33"/>
+  <line x1="400" y1="420" x2="670" y2="420" stroke="#a38be0" stroke-width="1.2"/>
+  <text class="t" x="416" y="406">samples</text>
+  <text class="k PK" x="414" y="437">PK</text>
+  <text class="c" x="446" y="438">id</text>
+  <text class="ty" x="656" y="437" text-anchor="end">uuid</text>
+  <line x1="410" y1="446" x2="660" y2="446" stroke="#21262d"/>
+  <text class="k FK" x="414" y="463">FK</text>
+  <text class="c nl" x="446" y="464">child_id</text>
+  <text class="ty" x="656" y="463" text-anchor="end">uuid</text>
+  <line x1="410" y1="472" x2="660" y2="472" stroke="#21262d"/>
+  <text class="c" x="446" y="490">piece</text>
+  <text class="ty" x="656" y="489" text-anchor="end">text</text>
+  <line x1="410" y1="498" x2="660" y2="498" stroke="#21262d"/>
+  <text class="c" x="446" y="516">strokes</text>
+  <text class="ty" x="656" y="515" text-anchor="end">jsonb</text>
+  <line x1="410" y1="524" x2="660" y2="524" stroke="#21262d"/>
+  <text class="c" x="446" y="542">created_at</text>
+  <text class="ty" x="656" y="541" text-anchor="end">timestamptz</text>
+  <rect x="750" y="30" width="270" height="204" rx="10" fill="#161b22" stroke="#4f8fe0" stroke-width="2"/>
+  <path d="M751,70 V40 a9,9 0 0 1 9,-9 H1010 a9,9 0 0 1 9,9 V70 z" fill="#14243a"/>
+  <line x1="750" y1="70" x2="1020" y2="70" stroke="#4f8fe0" stroke-width="1.2"/>
+  <text class="t" x="766" y="56">sessions</text>
+  <text class="k PK" x="764" y="87">PK</text>
+  <text class="c" x="796" y="88">id</text>
+  <text class="ty" x="1006" y="87" text-anchor="end">uuid</text>
+  <line x1="760" y1="96" x2="1010" y2="96" stroke="#21262d"/>
+  <text class="k FK" x="764" y="113">FK</text>
+  <text class="c" x="796" y="114">child_id</text>
+  <text class="ty" x="1006" y="113" text-anchor="end">uuid</text>
+  <line x1="760" y1="122" x2="1010" y2="122" stroke="#21262d"/>
+  <text class="c" x="796" y="140">app_version</text>
+  <text class="ty" x="1006" y="139" text-anchor="end">text</text>
+  <line x1="760" y1="148" x2="1010" y2="148" stroke="#21262d"/>
+  <text class="c nl" x="796" y="166">current_question</text>
+  <text class="ty" x="1006" y="165" text-anchor="end">jsonb</text>
+  <line x1="760" y1="174" x2="1010" y2="174" stroke="#21262d"/>
+  <text class="c" x="796" y="192">started_at</text>
+  <text class="ty" x="1006" y="191" text-anchor="end">timestamptz</text>
+  <line x1="760" y1="200" x2="1010" y2="200" stroke="#21262d"/>
+  <text class="c nl" x="796" y="218">ended_at</text>
+  <text class="ty" x="1006" y="217" text-anchor="end">timestamptz</text>
+  <rect x="1100" y="30" width="270" height="386" rx="10" fill="#161b22" stroke="#4f8fe0" stroke-width="2"/>
+  <path d="M1101,70 V40 a9,9 0 0 1 9,-9 H1360 a9,9 0 0 1 9,9 V70 z" fill="#14243a"/>
+  <line x1="1100" y1="70" x2="1370" y2="70" stroke="#4f8fe0" stroke-width="1.2"/>
+  <text class="t" x="1116" y="56">attempts</text>
+  <text class="k PK" x="1114" y="87">PK</text>
+  <text class="c" x="1146" y="88">id</text>
+  <text class="ty" x="1356" y="87" text-anchor="end">uuid</text>
+  <line x1="1110" y1="96" x2="1360" y2="96" stroke="#21262d"/>
+  <text class="k FK" x="1114" y="113">FK</text>
+  <text class="c" x="1146" y="114">session_id</text>
+  <text class="ty" x="1356" y="113" text-anchor="end">uuid</text>
+  <line x1="1110" y1="122" x2="1360" y2="122" stroke="#21262d"/>
+  <text class="k FK" x="1114" y="139">FK</text>
+  <text class="c" x="1146" y="140">child_id</text>
+  <text class="ty" x="1356" y="139" text-anchor="end">uuid</text>
+  <line x1="1110" y1="148" x2="1360" y2="148" stroke="#21262d"/>
+  <text class="c" x="1146" y="166">word_id</text>
+  <text class="ty" x="1356" y="165" text-anchor="end">text</text>
+  <line x1="1110" y1="174" x2="1360" y2="174" stroke="#21262d"/>
+  <text class="c" x="1146" y="192">mode</text>
+  <text class="ty" x="1356" y="191" text-anchor="end">text</text>
+  <line x1="1110" y1="200" x2="1360" y2="200" stroke="#21262d"/>
+  <text class="c" x="1146" y="218">question</text>
+  <text class="ty" x="1356" y="217" text-anchor="end">jsonb</text>
+  <line x1="1110" y1="226" x2="1360" y2="226" stroke="#21262d"/>
+  <text class="c" x="1146" y="244">answer</text>
+  <text class="ty" x="1356" y="243" text-anchor="end">jsonb</text>
+  <line x1="1110" y1="252" x2="1360" y2="252" stroke="#21262d"/>
+  <text class="c" x="1146" y="270">correct</text>
+  <text class="ty" x="1356" y="269" text-anchor="end">boolean</text>
+  <line x1="1110" y1="278" x2="1360" y2="278" stroke="#21262d"/>
+  <text class="c" x="1146" y="296">slots</text>
+  <text class="ty" x="1356" y="295" text-anchor="end">jsonb</text>
+  <line x1="1110" y1="304" x2="1360" y2="304" stroke="#21262d"/>
+  <text class="c" x="1146" y="322">engine_version</text>
+  <text class="ty" x="1356" y="321" text-anchor="end">text</text>
+  <line x1="1110" y1="330" x2="1360" y2="330" stroke="#21262d"/>
+  <text class="c" x="1146" y="348">model_version</text>
+  <text class="ty" x="1356" y="347" text-anchor="end">text</text>
+  <line x1="1110" y1="356" x2="1360" y2="356" stroke="#21262d"/>
+  <text class="c" x="1146" y="374">content_version</text>
+  <text class="ty" x="1356" y="373" text-anchor="end">text</text>
+  <line x1="1110" y1="382" x2="1360" y2="382" stroke="#21262d"/>
+  <text class="c" x="1146" y="400">created_at</text>
+  <text class="ty" x="1356" y="399" text-anchor="end">timestamptz</text>
+  <path class="ln dash" d="M50,349 H26 V83 H50" marker-end="url(#a)"/>
+  <path class="ln" d="M400,109 H360 V323 H320" marker-end="url(#a)"/>
+  <path class="ln" d="M1100,109 H1062 V83 H1020" marker-end="url(#a)"/>
+  <path class="ln" d="M750,109 H710"/>
+  <path class="ln" d="M1100,135 H1082 V272 H710"/>
+  <path class="ln" d="M670,459 H710 V83 H670" marker-end="url(#a)"/>
+  <circle cx="710" cy="109" r="3.5" fill="#8b949e"/>
+  <circle cx="710" cy="272" r="3.5" fill="#8b949e"/>
+  <rect class="zone" x="50" y="600" width="650" height="205" rx="12"/>
+  <text class="zlabel" x="70" y="628">KEY</text>
+  <rect x="70" y="648" width="14" height="14" rx="3" fill="#1c2129" stroke="#9aa4b2" stroke-width="2"/><text class="leg" x="94" y="660">Accounts</text>
+  <rect x="70" y="678" width="14" height="14" rx="3" fill="#123a37" stroke="#2ec4b0" stroke-width="2"/><text class="leg" x="94" y="690">Child + progress</text>
+  <rect x="70" y="708" width="14" height="14" rx="3" fill="#14243a" stroke="#4f8fe0" stroke-width="2"/><text class="leg" x="94" y="720">Play history</text>
+  <rect x="70" y="738" width="14" height="14" rx="3" fill="#211c33" stroke="#a38be0" stroke-width="2"/><text class="leg" x="94" y="750">Handwriting samples</text>
+  <text class="k PK" x="300" y="660">PK</text><text class="leg" x="330" y="660">primary key · uuid</text>
+  <text class="k FK" x="300" y="690">FK</text><text class="leg" x="330" y="690">points to another table</text>
+  <text class="k UK" x="300" y="720">UK</text><text class="leg" x="330" y="720">unique</text>
+  <text class="c nl" x="300" y="750">italic</text><text class="leg" x="352" y="750">can be null</text>
+  <path class="ln" d="M520,655 H560" marker-end="url(#a)"/><text class="leg" x="572" y="660">many → one</text>
+  <path class="ln" d="M520,685 H560"/><text class="leg" x="572" y="690">delete cascades</text>
+  <path class="ln dash" d="M520,715 H560"/><text class="leg" x="572" y="720">delete blocked</text>
+  <rect class="zone" x="750" y="600" width="620" height="205" rx="12"/>
+  <text class="zlabel" x="770" y="628">NOTES</text>
+  <text class="s" x="770" y="658">users are teachers only; a parent signs in with the child&#x27;s parent code</text>
+  <text class="s" x="770" y="677">children.state is the engine&#x27;s ChildState, stored as is</text>
+  <text class="s" x="770" y="696">sessions.current_question is the question waiting for an answer</text>
+  <text class="s" x="770" y="715">attempts.id is the attemptId sent to the engine, so a retry is safe</text>
+  <text class="s" x="770" y="734">attempts.answer holds the strokes in Trace and Write</text>
+  <text class="s" x="770" y="753">samples.child_id null = a team sample</text>
+  <text class="s" x="770" y="772">Deleting a class deletes its children and all their data;</text>
+  <text class="s" x="770" y="791">a teacher can&#x27;t be deleted while they still have classes</text>
+</svg>
+</div>
+<figcaption>Akkhara database (PostgreSQL). A teacher has classes, a class has children, and everything a child does hangs off the child. Source: <code>docs/database/erd.dbml</code>.</figcaption>
+</figure>
+</body></html>
