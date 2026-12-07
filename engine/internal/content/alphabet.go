@@ -11,7 +11,9 @@ var alphabet = func() map[Kind][]string {
 			continue
 		}
 		consonants = append(consonants, string(r))
-		subscripts = append(subscripts, string([]rune{coeng, r}))
+		if r != 0x17A1 { // ឡ has no subscript form
+			subscripts = append(subscripts, string([]rune{coeng, r}))
+		}
 	}
 	return map[Kind][]string{
 		Consonant: consonants,

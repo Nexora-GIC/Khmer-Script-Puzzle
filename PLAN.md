@@ -73,7 +73,7 @@ First code
 - [ ] CI: build and test web, api and engine on every pull request · 2026-12-06 to 2026-12-07
 - [x] First database tables and migration (users, classes, children) · 2026-12-06 to 2026-12-07
 - [x] Engine loads the words and judges a Tap answer (first version, with tests) · 2026-12-06 to 2026-12-07
-- [ ] Images of every letter piece made from Khmer fonts · 2026-12-06 to 2026-12-07
+- [x] Images of every letter piece made from Khmer fonts · 2026-12-06 to 2026-12-07
 - [ ] Game screen layout with sample data: picture, audio button, piece slots · 2026-12-06 to 2026-12-07
 - [ ] Login screen layout · 2026-12-06 to 2026-12-07
 

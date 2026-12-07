@@ -5,18 +5,19 @@
 Write mode: the child draws one piece per slot; the engine turns the strokes into an image and the model says which piece it is.
 Tools and commands: [ml/README.md](../ml/README.md).
 
-## Pieces (97)
+## Pieces (96)
 
 Source of truth: `engine/internal/content/alphabet.go` (+ any piece used in `words.json`).
 
 | Kind | Count | Pieces |
 |---|---|---|
 | Consonant | 33 | ក ខ គ ឃ ង ច ឆ ជ ឈ ញ ដ ឋ ឌ ឍ ណ ត ថ ទ ធ ន ប ផ ព ភ ម យ រ ល វ ស ហ ឡ អ |
-| Subscript | 33 | ្ក ្ខ ្គ ្ឃ ្ង ្ច ្ឆ ្ជ ្ឈ ្ញ ្ដ ្ឋ ្ឌ ្ឍ ្ណ ្ត ្ថ ្ទ ្ធ ្ន ្ប ្ផ ្ព ្ភ ្ម ្យ ្រ ្ល ្វ ្ស ្ហ ្ឡ ្អ |
+| Subscript | 32 | ្ក ្ខ ្គ ្ឃ ្ង ្ច ្ឆ ្ជ ្ឈ ្ញ ្ដ ្ឋ ្ឌ ្ឍ ្ណ ្ត ្ថ ្ទ ្ធ ្ន ្ប ្ផ ្ព ្ភ ្ម ្យ ្រ ្ល ្វ ្ស ្ហ ្អ |
 | Vowel | 23 | ា ាំ ាះ ិ ិះ ី ឹ ឺ ុ ុំ ុះ ូ ួ ើ ឿ ៀ េ េះ ែ ៃ ោ ោះ ៅ |
 | Sign | 8 | ំ ះ ៈ ៉ ៊ ់ ៍ ័ |
 
-- The model knows all 97; the engine only compares against pieces of the slot's kind.
+- Not included: ឝ ឞ (archaic), ្ឡ (ឡ has no subscript form), independent vowels (ឥ ឧ ឪ ឯ ឱ …, rare in grade-1 words).
+- The model knows all 96; the engine only compares against pieces of the slot's kind.
 - **Same shape:** ្ដ and ្ត are written the same — the engine accepts either. _Open: any other pairs that are identical in handwriting?_
 - Expected hard pairs (look alike): ្រ / ្ល, ឹ / ឺ, ិ / ី, ុ / ូ. The evaluation reports these.
 

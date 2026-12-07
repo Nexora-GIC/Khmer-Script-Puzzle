@@ -134,3 +134,13 @@ func TestActive(t *testing.T) {
 		t.Errorf("err = %v, want no active words", err)
 	}
 }
+
+// Same counts are checked in ml/tests/test_synth.py: the two alphabets must match.
+func TestAlphabetCounts(t *testing.T) {
+	want := map[Kind]int{Consonant: 33, Subscript: 32, Vowel: 23, Sign: 8}
+	for k, n := range want {
+		if got := len(alphabet[k]); got != n {
+			t.Errorf("%s: %d pieces, want %d", k, got, n)
+		}
+	}
+}

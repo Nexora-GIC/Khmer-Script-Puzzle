@@ -26,7 +26,7 @@ Read that file once and pin `--revision <commit>`.
 ## Data (gitignored, in `data/`)
 - `pieces/<piece>/*.png` — one folder per piece, folder name = the piece's text (for evaluate/train)
 - `kid_strokes/` — from the api's `GET /export/strokes` (collect mode)
-- `synthetic/` — optional, from `synth.py` (font-rendered pieces)
+- `synthetic/` — font-rendered pieces from `synth.py` (fonts in `fonts/`, OFL licence)
 - `raw/` — anything downloaded
 
 ## Setup
@@ -45,7 +45,7 @@ python -m trainer.evaluate chakkhu   data/pieces --revision <commit>
 python -m trainer.evaluate mengheang data/pieces --revision <commit>
 
 # 2. Only if that's not good enough: fine-tune a bit, then compare
-python -m trainer.synth                     # optional
+python -m trainer.synth                     # font images of all 96 pieces → data/synthetic
 python -m trainer.train
 python -m trainer.export_onnx
 python -m trainer.evaluate onnx data/pieces --model out/model.onnx \
