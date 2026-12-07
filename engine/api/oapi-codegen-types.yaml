@@ -1,0 +1,7 @@
+# Request/response types, shared by the HTTP layer and the game-logic packages.
+package: contract
+generate:
+  models: true
+output: internal/contract/gen.go
+output-options:
+  prefer-skip-optional-pointer: true   # optional fields are plain values (omitempty), not pointers

@@ -10,6 +10,7 @@ import (
 	"example.com/engine/internal/api"
 	"example.com/engine/internal/auth"
 	"example.com/engine/internal/content"
+	"example.com/engine/internal/contract"
 )
 
 // engineVersion is returned on every response and stored on each attempt by the api,
@@ -43,7 +44,7 @@ func main() {
 
 	server := &api.Server{
 		Content: words,
-		Versions: api.Versions{
+		Versions: contract.Versions{
 			EngineVersion:  engineVersion,
 			ContentVersion: words.Version,
 			ModelVersion:   modelVersion,

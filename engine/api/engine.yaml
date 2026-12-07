@@ -1,5 +1,5 @@
 # The api ↔ engine contract. Source of truth for both sides:
-#   engine: `make gen` → internal/api/gen.go (oapi-codegen, committed)
+#   engine: `make gen` → internal/contract/gen.go (types) + internal/api/gen.go (routes), committed
 #   api:    `npm run gen:engine` → src/engine/generated/engine.d.ts (openapi-typescript)
 # Change this file → regenerate both in the same commit.
 #

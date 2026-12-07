@@ -1,8 +1,12 @@
 .RECIPEPREFIX = >
 .PHONY: gen test build run image
 
+OAPI = go run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.5.0
+
 gen:
-> go run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.5.0 -config api/oapi-codegen.yaml api/engine.yaml
+> mkdir -p internal/contract
+> $(OAPI) -config api/oapi-codegen-types.yaml api/engine.yaml
+> $(OAPI) -config api/oapi-codegen.yaml api/engine.yaml
 
 test:
 > go test ./...
