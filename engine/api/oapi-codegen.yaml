@@ -3,3 +3,5 @@ generate:
   std-http-server: true
   models: true
 output: internal/api/gen.go
+output-options:
+  prefer-skip-optional-pointer: true   # optional fields are plain values (omitempty), not pointers

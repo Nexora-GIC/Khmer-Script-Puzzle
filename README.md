@@ -64,7 +64,7 @@ Some changes need one command:
 ### Check it works
 | Open | Expect |
 |---|---|
-| http://localhost:8180/healthz | `"status":"ok"`, `"model":"missing"` until `ml/out/model.onnx` exists |
+| http://localhost:8180/healthz | `"status":"ok"`, `"modelVersion":"missing"` until `ml/out/model.onnx` exists |
 | http://localhost:3100/health | `"engine":{"status":"ok", ...}` — `docker compose stop engine` and it says `"down"` |
 | http://localhost:3100/docs | Swagger page for the api |
 | http://localhost:5180 | Web app; tab title = `APP_NAME` from `web/src/config.ts` |

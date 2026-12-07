@@ -2,7 +2,7 @@
 .PHONY: gen test build run image
 
 gen:
-> go run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.4.1 -config api/oapi-codegen.yaml api/engine.yaml
+> go run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.5.0 -config api/oapi-codegen.yaml api/engine.yaml
 
 test:
 > go test ./...

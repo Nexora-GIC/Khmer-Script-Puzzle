@@ -3,11 +3,11 @@
 package main
 
 import (
-	"encoding/json"
 	"log"
 	"net/http"
 	"os"
 
+	"example.com/engine/internal/api"
 	"example.com/engine/internal/auth"
 	"example.com/engine/internal/content"
 )
@@ -32,33 +32,27 @@ func main() {
 	}
 	log.Printf("content %s: %d words (%s)", words.Version, len(words.Words), contentPath)
 
-	// TODO: load the model (MODEL_PATH). Until a model exists the engine still starts; /healthz says "missing".
+	// TODO: load the model (MODEL_PATH). Until a model exists the engine still starts
+	// and reports modelVersion "missing".
 	modelPath := getenv("MODEL_PATH", "../ml/out/model.onnx")
-	model := fileStatus(modelPath)
-	log.Printf("model %s (%s)", model, modelPath)
+	modelVersion := "missing"
+	if _, err := os.Stat(modelPath); err == nil {
+		modelVersion = "found (not loaded yet)"
+	}
+	log.Printf("model %s (%s)", modelVersion, modelPath)
 
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(map[string]string{
-			"status":         "ok",
-			"engineVersion":  engineVersion,
-			"contentVersion": words.Version,
-			"model":          model,
-		})
-	})
-	// /v1/* routes are registered from internal/api (generated from api/engine.yaml).
-
-	handler := auth.Bearer(key, mux, "/healthz")
+	server := &api.Server{
+		Content: words,
+		Versions: api.Versions{
+			EngineVersion:  engineVersion,
+			ContentVersion: words.Version,
+			ModelVersion:   modelVersion,
+		},
+	}
+	// All routes come from api/engine.yaml (internal/api/gen.go).
+	handler := auth.Bearer(key, api.Handler(server), "/healthz")
 	log.Printf("engine %s listening on %s", engineVersion, addr)
 	log.Fatal(http.ListenAndServe(addr, handler))
-}
-
-func fileStatus(path string) string {
-	if _, err := os.Stat(path); err != nil {
-		return "missing"
-	}
-	return "found"
 }
 
 func getenv(k, def string) string {

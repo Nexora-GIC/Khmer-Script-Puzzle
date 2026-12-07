@@ -1,7 +1,17 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { config } from '../config/config';
-// After `npm run gen:engine`, type the methods below with:
-// import type { components } from './generated/engine';
+// Generated from engine/api/engine.yaml by `npm run gen:engine` (runs on container start).
+import type { components } from './generated/engine';
+
+type Schemas = components['schemas'];
+export type ChildState = Schemas['ChildState'];
+export type Question = Schemas['Question'];
+export type JudgeRequest = Schemas['JudgeRequest'];
+export type JudgeResponse = Schemas['JudgeResponse'];
+export type NextResponse = Schemas['NextResponse'];
+
+/** State for a child who has never played. */
+export const newChildState = (): ChildState => ({ level: 1, pieces: {}, confusions: {}, recentWords: [] });
 
 /**
  * The only caller of the Go engine. The rest of the api calls engine.judge(...) etc.
@@ -11,11 +21,19 @@ import { config } from '../config/config';
 export class EngineService {
   private readonly log = new Logger(EngineService.name);
 
-  health(): Promise<{ status: string; engineVersion: string }> {
+  health(): Promise<Schemas['Health']> {
     return this.call('GET', '/healthz');
   }
 
-  // judge(), scoreTrace(), recommend() go here once engine.yaml schemas are filled in.
+  /** First question of a session. */
+  next(childState: ChildState): Promise<NextResponse> {
+    return this.call('POST', '/v1/next', { childState });
+  }
+
+  /** Judge one answer (any mode); returns the new child state and the next question. */
+  judge(req: JudgeRequest): Promise<JudgeResponse> {
+    return this.call('POST', '/v1/attempts/judge', req);
+  }
 
   private async call<T>(method: string, path: string, body?: unknown, retries = 1): Promise<T> {
     try {
