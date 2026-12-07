@@ -115,3 +115,22 @@ func TestVowelPieces(t *testing.T) {
 		}
 	}
 }
+
+func TestActive(t *testing.T) {
+	inactive := strings.Replace(elephant, `"level":2`, `"level":2,"active":false`, 1)
+	c, err := Parse(words(fish, inactive))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := c.ActiveWords(); len(got) != 1 || got[0].ID != "fish" {
+		t.Errorf("active = %v, want only fish (missing field = active)", got)
+	}
+	if _, ok := c.Word("elephant"); !ok {
+		t.Error("inactive word must still be found (old answers, dashboard)")
+	}
+
+	allOff := strings.Replace(fish, `"level":1`, `"level":1,"active":false`, 1)
+	if _, err := Parse(words(allOff)); err == nil || !strings.Contains(err.Error(), "no active words") {
+		t.Errorf("err = %v, want no active words", err)
+	}
+}

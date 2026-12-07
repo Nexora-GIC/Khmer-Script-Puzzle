@@ -56,7 +56,7 @@ User experience
 - [ ] Wireframes in Figma: login, teacher dashboard, parent report · 2026-12-02 to 2026-12-05
 - [ ] UI style guide in Figma: colours, Khmer font, button sizes for children's fingers · 2026-12-03 to 2026-12-05
 - [ ] UI design in Figma: Tap, Match and login screens (phone) · 2026-12-04 to 2026-12-08
-- [ ] Game flow: how a child moves through words, modes, stars and levels · 2026-12-02 to 2026-12-05
+- [x] Game flow: how a child moves through words, modes, stars and levels · 2026-12-02 to 2026-12-05
 - [ ] First 10 curriculum words chosen (word, letter pieces, picture idea) · 2026-12-03 to 2026-12-05
 
 System

@@ -42,7 +42,13 @@ type Word struct {
 	Slots   []Slot `json:"slots"`
 	Picture string `json:"picture"`
 	Audio   string `json:"audio"`
+	// Active false = never asked again, but still known (old answers, dashboard history).
+	// Words are never deleted or renamed. Missing = true.
+	Active *bool `json:"active,omitempty"`
 }
+
+// IsActive reports whether the game may ask this word.
+func (w Word) IsActive() bool { return w.Active == nil || *w.Active }
 
 // Content is the loaded, checked words.json. Read-only after Load.
 type Content struct {
@@ -103,7 +109,18 @@ func Parse(data []byte) (*Content, error) {
 	return c, nil
 }
 
-// Word returns the word with this id.
+// ActiveWords returns the words the game may ask.
+func (c *Content) ActiveWords() []Word {
+	var out []Word
+	for _, w := range c.Words {
+		if w.IsActive() {
+			out = append(out, w)
+		}
+	}
+	return out
+}
+
+// Word returns the word with this id, active or not.
 func (c *Content) Word(id string) (Word, bool) {
 	i, ok := c.byID[id]
 	if !ok {
@@ -123,6 +140,9 @@ func check(words []Word) error {
 	var errs []error
 	if len(words) == 0 {
 		return errors.New("no words")
+	}
+	if !slices.ContainsFunc(words, Word.IsActive) {
+		errs = append(errs, errors.New("no active words"))
 	}
 	seen := map[string]bool{}
 	for i, w := range words {

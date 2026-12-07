@@ -30,13 +30,21 @@ The 4 words in `words.json` now (hand, fish, water, elephant) are **test words**
 |---|---|
 | `id` | English meaning, lowercase `a-z 0-9 -`, unique. **Never rename** — saved answers point to it. |
 | `text` | The word in Khmer. |
-| `level` | 1 = easiest. |
+| `level` | 1 = easiest. Level 1 = easy words only: short, consonant + vowel, no subscript. |
 | `slots` | One per piece the child places, in **typing order** (not screen order: in ដៃ, ៃ comes after ដ). Joined, they must equal `text`. |
 | `kind` | `consonant` · `subscript` (្ + consonant) · `vowel` (may end in ំ ះ ៈ, e.g. ាំ) · `sign` (ំ ះ ់ …) |
 | `piece` | The exact Khmer characters of that piece. |
 | `picture`, `audio` | File names in `pictures/` and `audio/`. |
+| `active` | Optional, default `true`. `false` = never asked again, still shown in history. |
 
-Not in this file: decoys, game mode, mastery — the engine decides those per child.
+Not in this file: decoys, game mode, mastery — the engine decides those per child (see `docs/game-flow.md`).
+
+## Changing words
+| Change | OK? |
+|---|---|
+| Add a word; change level, picture, audio or slots | ✅ |
+| Remove a word | Never delete — set `"active": false` (old answers point to it) |
+| Rename an `id` | ❌ — add a new word, set the old one `"active": false` |
 
 ## Check after editing
 ```sh

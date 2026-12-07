@@ -121,3 +121,19 @@ func countOf(s []string, v string) (n int) {
 	}
 	return n
 }
+
+func TestNeverAsksInactiveWords(t *testing.T) {
+	c, err := content.Parse([]byte(`{"words":[
+	  {"id":"hand","text":"ដៃ","level":1,"picture":"p","audio":"a","slots":[{"kind":"consonant","piece":"ដ"},{"kind":"vowel","piece":"ៃ"}]},
+	  {"id":"old","text":"ដា","level":1,"picture":"p","audio":"a","active":false,"slots":[{"kind":"consonant","piece":"ដ"},{"kind":"vowel","piece":"ា"}]}]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	st := child()
+	st.RecentWords = []string{"hand"} // even when the only active word was just asked
+	for i := range 50 {
+		if q := NextTap(c, st, Seed(fmt.Sprint(i))); q.WordId != "hand" {
+			t.Fatalf("seed %d: asked %q", i, q.WordId)
+		}
+	}
+}

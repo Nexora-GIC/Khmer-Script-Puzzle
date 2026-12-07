@@ -66,17 +66,18 @@ func NextTap(c *content.Content, st contract.ChildState, r *rand.Rand) contract.
 	}
 }
 
-// pickWord: a word from the child's unlocked levels, not one of the last few asked.
+// pickWord: an active word from the child's unlocked levels, not one of the last few asked.
 func pickWord(c *content.Content, st contract.ChildState, r *rand.Rand) content.Word {
+	active := c.ActiveWords()
 	var open []content.Word
-	for _, w := range c.Words {
+	for _, w := range active {
 		if w.Level <= st.Level {
 			open = append(open, w)
 		}
 	}
 	if len(open) == 0 { // level below every word: use the easiest level
-		low := slices.MinFunc(c.Words, func(a, b content.Word) int { return cmp.Compare(a.Level, b.Level) }).Level
-		for _, w := range c.Words {
+		low := slices.MinFunc(active, func(a, b content.Word) int { return cmp.Compare(a.Level, b.Level) }).Level
+		for _, w := range active {
 			if w.Level == low {
 				open = append(open, w)
 			}
