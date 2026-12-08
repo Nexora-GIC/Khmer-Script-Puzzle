@@ -99,7 +99,7 @@ Goal: a child can play Tap and Match on a phone, every answer is checked by the 
 - [x] API: start session, send answer → engine → save · 2026-12-09 to 2026-12-14
 - [x] Login, classes and children: API · 2026-12-14 to 2026-12-17
 - [ ] Save answers end to end (web, api, engine, database) · 2026-12-15 to 2026-12-17
-- [ ] Learner model: mastery per letter piece (BKT) and confused pieces · 2026-12-15 to 2026-12-21
+- [x] Learner model: mastery per letter piece (BKT) and confused pieces · 2026-12-15 to 2026-12-21
 - [ ] Test server online (team and client can play from a phone) · 2026-12-17 to 2026-12-19
 - [ ] Test Hugging Face handwriting models as they are on single letter pieces; pick the best one · 2026-12-08 to 2026-12-15
 - [ ] Simple stroke matcher ($P) as a backup recognizer · 2026-12-15 to 2026-12-21

@@ -10,6 +10,7 @@ import (
 
 	"example.com/engine/internal/content"
 	"example.com/engine/internal/contract"
+	"example.com/engine/internal/mastery"
 )
 
 func server(t *testing.T) http.Handler {
@@ -78,8 +79,8 @@ func TestJudgeRight(t *testing.T) {
 	if !res.Correct || len(res.Slots) != 1 || !res.Slots[0].Correct || res.Slots[0].Expected != "្រ" {
 		t.Errorf("result = %+v", res)
 	}
-	if got := res.ChildState.Pieces["្រ"]; got.Seen != 1 || got.Correct != 1 {
-		t.Errorf("្រ state = %+v, want seen 1 correct 1", got)
+	if got := res.ChildState.Pieces["្រ"]; got.Seen != 1 || got.Correct != 1 || got.Mastery <= mastery.PInit {
+		t.Errorf("្រ state = %+v, want seen 1 correct 1, mastery above the start", got)
 	}
 	if !slices.Equal(res.ChildState.RecentWords, []string{"fish"}) {
 		t.Errorf("recentWords = %v", res.ChildState.RecentWords)
@@ -106,6 +107,9 @@ func TestJudgeWrong(t *testing.T) {
 	}
 	if got := res.ChildState.Confusions["្រ"]["្ល"]; got != 1 {
 		t.Errorf("confusion ្រ→្ល = %d, want 1", got)
+	}
+	if got := res.ChildState.Pieces["្រ"].Mastery; got <= 0 || got >= mastery.PInit {
+		t.Errorf("្រ mastery = %v, want below the start", got)
 	}
 	if res.Next.WordId != fishTap.WordId || !slices.Equal(res.Next.Choices, fishTap.Choices) {
 		t.Errorf("wrong answer should repeat the question, got %+v", res.Next)
