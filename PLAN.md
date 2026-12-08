@@ -85,7 +85,7 @@ First code
 
 Goal: a child can play Tap and Match on a phone, every answer is checked by the engine and saved, and it runs on a test server.
 
-- [ ] Mock API (follows the API contract) so the game screens can be built before the backend is ready · 2026-12-08 to 2026-12-09
+- [x] Mock API (follows the API contract) so the game screens can be built before the backend is ready · 2026-12-08 to 2026-12-09
 - [ ] Khmer font and rendering check on phone, tablet and laptop · 2026-12-08 to 2026-12-09
 - [ ] UI design in Figma: Trace, Write and child progress screens · 2026-12-09 to 2026-12-15
 - [ ] Clickable Figma prototype shown to the client for feedback · 2026-12-16 to 2026-12-18

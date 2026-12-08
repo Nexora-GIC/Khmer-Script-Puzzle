@@ -48,7 +48,7 @@ First start takes a few minutes (downloads ONNX Runtime + npm packages). After t
 
 If a Go change doesn't compile, the old engine keeps running; the error is in the `--watch` terminal.
 
-Once the api is up, generate the typed api client for web (again whenever api endpoints change):
+Generate the typed api client for web from `api/openapi.json` (again whenever it changes):
 ```sh
 docker compose exec web npm run gen:api
 ```

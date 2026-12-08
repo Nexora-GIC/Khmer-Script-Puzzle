@@ -14,6 +14,8 @@ dashboard & report data, exports, serving content files.
   Entities live next to their module as `*.entity.ts`.
 - If the engine is down: still save the attempt, return "can't check right now".
 - `content/` is the source of truth for game content; `words.json` is copied into the engine at build.
+- `openapi.json` = the web contract, rewritten on every dev start. Commit it with any DTO change;
+  web's types and mock (`web/src/mocks/`) are built from it.
 
 ## Run
 Locally everything runs from the root: `docker compose up --watch --build`

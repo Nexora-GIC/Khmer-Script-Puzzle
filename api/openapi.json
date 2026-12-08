@@ -1,0 +1,1208 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "HealthController_health",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/version": {
+      "get": {
+        "operationId": "HealthController_version",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "operationId": "AuthController_register",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Email already used"
+          }
+        },
+        "summary": "Teacher creates an account and is logged in",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "operationId": "AuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Wrong email or password"
+          }
+        },
+        "summary": "Teacher logs in (sets the session cookie)",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/parent": {
+      "post": {
+        "operationId": "AuthController_parent",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParentLoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unknown code"
+          }
+        },
+        "summary": "Parent logs in with the code from the teacher (sees one child only)",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "operationId": "AuthController_logout",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Clears the session cookie",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "operationId": "AuthController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Who is logged in",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/classes": {
+      "get": {
+        "operationId": "ClassesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ClassDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "The logged-in teacher's classes",
+        "tags": [
+          "classes"
+        ]
+      },
+      "post": {
+        "operationId": "ClassesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateClassDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Create a class",
+        "tags": [
+          "classes"
+        ]
+      }
+    },
+    "/classes/{id}": {
+      "get": {
+        "operationId": "ClassesController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "classes"
+        ]
+      },
+      "patch": {
+        "operationId": "ClassesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateClassDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Rename a class",
+        "tags": [
+          "classes"
+        ]
+      }
+    },
+    "/classes/{classId}/children": {
+      "get": {
+        "operationId": "ChildrenController_list",
+        "parameters": [
+          {
+            "name": "classId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ChildDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Children in a class (the avatar page)",
+        "tags": [
+          "children"
+        ]
+      },
+      "post": {
+        "operationId": "ChildrenController_create",
+        "parameters": [
+          {
+            "name": "classId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateChildDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChildDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Add a child (consent starts false)",
+        "tags": [
+          "children"
+        ]
+      }
+    },
+    "/children/{id}": {
+      "patch": {
+        "operationId": "ChildrenController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateChildDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChildDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Change name, avatar or consent",
+        "tags": [
+          "children"
+        ]
+      },
+      "delete": {
+        "operationId": "ChildrenController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Delete a child and all their data (sessions, answers, samples)",
+        "tags": [
+          "children"
+        ]
+      }
+    },
+    "/children/{id}/parent-code": {
+      "post": {
+        "operationId": "ChildrenController_parentCode",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParentCodeDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Make a new parent code (the old one stops working)",
+        "tags": [
+          "children"
+        ]
+      }
+    },
+    "/sessions": {
+      "post": {
+        "operationId": "PlayController_start",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartSessionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No parent consent yet"
+          },
+          "404": {
+            "description": "Child not in the teacher's classes"
+          },
+          "503": {
+            "description": "Engine down: show \"try again\""
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Child starts playing → first question",
+        "tags": [
+          "play"
+        ]
+      }
+    },
+    "/sessions/{id}/end": {
+      "post": {
+        "operationId": "PlayController_end",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Child stops playing",
+        "tags": [
+          "play"
+        ]
+      }
+    },
+    "/attempts": {
+      "post": {
+        "operationId": "PlayController_answer",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAttemptDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttemptResultDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Session not found or already ended"
+          },
+          "503": {
+            "description": "Engine down: answer not checked, show \"try again\""
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Send one answer → right/wrong + next question (checked by the engine, saved)",
+        "tags": [
+          "play"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "api",
+    "description": "",
+    "version": "0.1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "cookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "session"
+      }
+    },
+    "schemas": {
+      "RegisterDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "teacher@school.edu.kh"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8
+          },
+          "name": {
+            "type": "string",
+            "example": "Sok Dara"
+          }
+        },
+        "required": [
+          "email",
+          "password",
+          "name"
+        ]
+      },
+      "Role": {
+        "type": "string",
+        "enum": [
+          "teacher",
+          "parent"
+        ]
+      },
+      "TeacherDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "name"
+        ]
+      },
+      "MeDto": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Role"
+              }
+            ]
+          },
+          "teacher": {
+            "nullable": true,
+            "description": "Set when role = teacher",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TeacherDto"
+              }
+            ]
+          },
+          "childId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Set when role = parent: the only child they can see"
+          }
+        },
+        "required": [
+          "role",
+          "teacher",
+          "childId"
+        ]
+      },
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "ParentLoginDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Code the teacher gave the parent",
+            "example": "K7P4QX"
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "ClassDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Grade 1A"
+          },
+          "childCount": {
+            "type": "number"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "childCount",
+          "createdAt"
+        ]
+      },
+      "CreateClassDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Grade 1A"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateClassDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "ChildDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "classId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "firstName": {
+            "type": "string",
+            "example": "Dara"
+          },
+          "avatar": {
+            "type": "string",
+            "description": "Avatar id (picture the child taps to start)",
+            "example": "elephant"
+          },
+          "consent": {
+            "type": "boolean",
+            "description": "Parent consent. The child can't play until true."
+          },
+          "consentAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "hasParentCode": {
+            "type": "boolean",
+            "description": "A parent code exists (the code itself is only shown once, when made)"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "classId",
+          "firstName",
+          "avatar",
+          "consent",
+          "consentAt",
+          "hasParentCode",
+          "createdAt"
+        ]
+      },
+      "CreateChildDto": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "example": "Dara"
+          },
+          "avatar": {
+            "type": "string",
+            "example": "elephant"
+          }
+        },
+        "required": [
+          "firstName",
+          "avatar"
+        ]
+      },
+      "UpdateChildDto": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string"
+          },
+          "avatar": {
+            "type": "string"
+          },
+          "consent": {
+            "type": "boolean",
+            "description": "Teacher records that the parent gave consent"
+          }
+        }
+      },
+      "ParentCodeDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Give this to the parent. Shown once; making a new one replaces it.",
+            "example": "K7P4QX"
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "StartSessionDto": {
+        "type": "object",
+        "properties": {
+          "childId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "appVersion": {
+            "type": "string",
+            "description": "Web app version, saved with the session",
+            "example": "0.1.0"
+          }
+        },
+        "required": [
+          "childId",
+          "appVersion"
+        ]
+      },
+      "Mode": {
+        "type": "string",
+        "enum": [
+          "match",
+          "tap",
+          "trace",
+          "write"
+        ]
+      },
+      "PieceKind": {
+        "type": "string",
+        "enum": [
+          "consonant",
+          "subscript",
+          "vowel",
+          "sign"
+        ],
+        "description": "Decides where the box goes on screen"
+      },
+      "SlotDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "description": "Decides where the box goes on screen",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PieceKind"
+              }
+            ]
+          },
+          "piece": {
+            "type": "string",
+            "nullable": true,
+            "description": "The piece shown, or null = blank (the child fills it)"
+          }
+        },
+        "required": [
+          "kind",
+          "piece"
+        ]
+      },
+      "ChoiceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Send this back in the answer. tap: the piece itself. match: a word id."
+          },
+          "piece": {
+            "type": "string",
+            "nullable": true,
+            "description": "tap: the piece to show on the button"
+          },
+          "picture": {
+            "type": "string",
+            "nullable": true,
+            "description": "match: picture, path on the api (the web adds API_URL in front)"
+          }
+        },
+        "required": [
+          "id",
+          "piece",
+          "picture"
+        ]
+      },
+      "QuestionDto": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Mode"
+              }
+            ]
+          },
+          "audio": {
+            "type": "string",
+            "description": "Path on the api: the web adds API_URL in front",
+            "example": "/content/audio/fish.mp3"
+          },
+          "picture": {
+            "type": "string",
+            "nullable": true,
+            "description": "The word picture: path on the api (the web adds API_URL in front). null in match (the child picks it).",
+            "example": "/content/pictures/fish.png"
+          },
+          "text": {
+            "type": "string",
+            "nullable": true,
+            "description": "The whole word. Only in match."
+          },
+          "slots": {
+            "description": "The word as boxes, in typing order. Empty in match.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlotDto"
+            }
+          },
+          "choices": {
+            "description": "tap: pieces to pick from. match: pictures. trace, write: empty.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChoiceDto"
+            }
+          },
+          "hintSlot": {
+            "type": "number",
+            "nullable": true,
+            "description": "Slot to highlight as a hint"
+          }
+        },
+        "required": [
+          "mode",
+          "audio",
+          "picture",
+          "text",
+          "slots",
+          "choices",
+          "hintSlot"
+        ]
+      },
+      "SessionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "question": {
+            "$ref": "#/components/schemas/QuestionDto"
+          }
+        },
+        "required": [
+          "id",
+          "question"
+        ]
+      },
+      "SlotAnswerDto": {
+        "type": "object",
+        "properties": {
+          "slot": {
+            "type": "number",
+            "description": "Index in question.slots"
+          },
+          "piece": {
+            "type": "string",
+            "description": "tap: the id of the picked choice"
+          },
+          "strokes": {
+            "type": "array",
+            "description": "Strokes (finger down → up), each a list of [x, y, ms] points",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              }
+            }
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "AnswerDto": {
+        "type": "object",
+        "properties": {
+          "choiceId": {
+            "type": "string",
+            "description": "match: the id of the picked choice"
+          },
+          "slots": {
+            "description": "tap, trace, write: one per blank slot",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlotAnswerDto"
+            }
+          }
+        }
+      },
+      "CreateAttemptDto": {
+        "type": "object",
+        "properties": {
+          "attemptId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Made by the web (crypto.randomUUID()). Send the same one again on a retry: it is saved only once."
+          },
+          "sessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "answer": {
+            "description": "Answer to the question the api sent last for this session",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AnswerDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "attemptId",
+          "sessionId",
+          "answer"
+        ]
+      },
+      "SlotResultDto": {
+        "type": "object",
+        "properties": {
+          "slot": {
+            "type": "number"
+          },
+          "correct": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "slot",
+          "correct"
+        ]
+      },
+      "AttemptResultDto": {
+        "type": "object",
+        "properties": {
+          "correct": {
+            "type": "boolean",
+            "description": "Whole answer right"
+          },
+          "slots": {
+            "description": "Right/wrong per blank slot (the right piece is not sent, so a retry is a real retry)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlotResultDto"
+            }
+          },
+          "next": {
+            "description": "What to show next. After a wrong answer: the same question again.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QuestionDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "correct",
+          "slots",
+          "next"
+        ]
+      }
+    }
+  }
+}
