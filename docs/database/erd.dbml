@@ -33,6 +33,10 @@ Table sessions {
   current_question jsonb [note: 'question waiting for an answer; null when ended']
   started_at timestamptz [not null, default: `now()`]
   ended_at timestamptz
+
+  indexes {
+    child_id
+  }
 }
 
 Table attempts {
@@ -49,6 +53,10 @@ Table attempts {
   model_version text [not null]
   content_version text [not null]
   created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (child_id, created_at) [note: 'child history, dashboard, report']
+  }
 }
 
 Table samples {
