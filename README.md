@@ -9,6 +9,18 @@ Khmer word-building game for grade 1–2. One repo, four apps — each folder bu
 | `engine/` | Go + onnxruntime_go | All game logic + handwriting model. Stateless, private network. |
 | `ml/` | Python | Model training + trial analysis. Never deployed. |
 
+## UI/UX Design
+The Figma design contains 26 design boards organized into six sections:
+
+- Design Systems
+- Child Game — Mobile
+- Responsive Layouts — Tablet & Desktop
+- Gameplay Components & States
+- Teacher Portal
+- Parent Portal & Internal Tools
+
+[View Figma Design](https://www.figma.com/design/YBjBGmKW8PFf45EMLu5z8E/ITPM_Khmer-Script-Puzzle?node-id=0-1&t=UV5hMwoLVGZm7XSt-1)
+
 ## How they connect
 ```
 ml      ──model.onnx, labels.json, preprocess_cases.json──► engine
