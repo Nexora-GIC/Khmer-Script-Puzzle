@@ -1,6 +1,5 @@
 import 'reflect-metadata';
 import { writeFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { NestFactory } from '@nestjs/core';
 import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
@@ -11,7 +10,7 @@ async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(AppModule, new FastifyAdapter());
 
   // words.json, audio, pictures (uses @fastify/static under the hood)
-  app.useStaticAssets({ root: join(__dirname, '..', 'content'), prefix: '/content/' });
+  app.useStaticAssets({ root: config.contentDir, prefix: '/content/' });
 
   const doc = SwaggerModule.createDocument(
     app,

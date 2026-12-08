@@ -1,6 +1,6 @@
 import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { Child } from '../children/child.entity';
-import type { QuestionDto } from './play.dto';
+import type { Question } from '../engine/engine.service';
 
 /** One sitting: a child taps their avatar (start) until they stop (end). */
 @Entity('sessions')
@@ -20,9 +20,9 @@ export class Session {
   @Column('text', { name: 'app_version' })
   appVersion!: string;
 
-  /** The question waiting for an answer (the web only sends answers). null once ended. */
+  /** The question waiting for an answer, as the engine sent it (the web only sends answers). null once ended. */
   @Column('jsonb', { name: 'current_question', nullable: true })
-  currentQuestion!: QuestionDto | null;
+  currentQuestion!: Question | null;
 
   @CreateDateColumn({ type: 'timestamptz', name: 'started_at' })
   startedAt!: Date;

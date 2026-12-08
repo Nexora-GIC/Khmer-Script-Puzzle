@@ -12,7 +12,10 @@ dashboard & report data, exports, serving content files.
 - Schema changes only via migrations (`synchronize: false`):
   `npm run migration:generate -- src/db/migrations/<Name>` then `npm run migration:run`.
   Entities live next to their module as `*.entity.ts`.
-- If the engine is down: still save the attempt, return "can't check right now".
+- If the engine is down: save nothing, return 503 ("try again"); the web resends the same `attemptId`.
+- Sessions and attempts store questions/answers in the engine's format (word id, blank slots, choices);
+  `src/play/question.ts` turns them into what the screen shows, using `content/words.json`
+  (read at start-up: restart the api after editing it).
 - `content/` is the source of truth for game content; `words.json` is copied into the engine at build.
 - `openapi.json` = the web contract, rewritten on every dev start. Commit it with any DTO change;
   web's types and mock (`web/src/mocks/`) are built from it.
@@ -21,6 +24,8 @@ dashboard & report data, exports, serving content files.
 Locally everything runs from the root: `docker compose up --watch --build`
 (http://localhost:3100/health, Swagger at /docs). Run scripts inside the container:
 `docker compose exec api npm run migration:run`.
+Sample teacher, class and children (dev only, safe to rerun, prints the child ids):
+`docker compose exec api npm run seed`.
 
 Without Docker for the api itself: `npm i && cp .env.example .env && npm run gen:engine`,
 then `docker compose up -d db engine` from the root and `npm run start:dev` here.

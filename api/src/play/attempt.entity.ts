@@ -1,6 +1,6 @@
 import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryColumn } from 'typeorm';
 import { Child } from '../children/child.entity';
-import type { AnswerDto, QuestionDto, SlotResultDto } from './play.dto';
+import type { EngineAnswer, EngineSlotResult, Question } from '../engine/engine.service';
 import { Session } from './session.entity';
 
 /** One answer, judged by the engine. Never changed after it is saved. */
@@ -30,22 +30,22 @@ export class Attempt {
   wordId!: string;
 
   @Column('text')
-  mode!: QuestionDto['mode'];
+  mode!: Question['mode'];
 
-  /** What the child was shown. */
+  /** What the child was shown, in the engine's format (word id, blank slots, choices). */
   @Column('jsonb')
-  question!: QuestionDto;
+  question!: Question;
 
-  /** What the child did; the strokes for Trace and Write are in here. */
+  /** What the child did, in the engine's format; the strokes for Trace and Write are in here. */
   @Column('jsonb')
-  answer!: AnswerDto;
+  answer!: EngineAnswer;
 
   @Column('boolean')
   correct!: boolean;
 
-  /** Right/wrong per blank slot. */
+  /** The engine's verdict per blank slot: right piece, given piece, and later trace score / model guesses. */
   @Column('jsonb')
-  slots!: SlotResultDto[];
+  slots!: EngineSlotResult[];
 
   /** Versions the engine reported for this answer: proves the rules, model and words did not change mid-trial. */
   @Column('text', { name: 'engine_version' })

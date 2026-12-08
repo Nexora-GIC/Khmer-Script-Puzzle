@@ -96,7 +96,7 @@ Goal: a child can play Tap and Match on a phone, every answer is checked by the 
 - [ ] Drawing canvas: capture strokes with finger, pen and mouse · 2026-12-15 to 2026-12-21
 - [x] Database tables for sessions and attempts · 2026-12-08 to 2026-12-09
 - [x] Engine judges Match answers and returns the next word (with tests) · 2026-12-08 to 2026-12-14
-- [ ] API: start session, send answer → engine → save · 2026-12-09 to 2026-12-14
+- [x] API: start session, send answer → engine → save · 2026-12-09 to 2026-12-14
 - [ ] Login, classes and children: API · 2026-12-14 to 2026-12-17
 - [ ] Save answers end to end (web, api, engine, database) · 2026-12-15 to 2026-12-17
 - [ ] Learner model: mastery per letter piece (BKT) and confused pieces · 2026-12-15 to 2026-12-21

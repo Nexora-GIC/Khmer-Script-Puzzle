@@ -1,6 +1,7 @@
 // All configuration comes from env (see .env.example). .env is loaded here so both
 // the Nest app and the TypeORM CLI see it.
 import 'dotenv/config';
+import { join } from 'node:path';
 
 function required(name: string): string {
   const v = process.env[name];
@@ -15,4 +16,6 @@ export const config = {
   engineKey: required('ENGINE_KEY'),
   engineTimeoutMs: 2000,
   production: process.env.NODE_ENV === 'production',
+  /** api/content in dev, /app/content (mounted) in production. */
+  contentDir: join(__dirname, '..', '..', 'content'),
 };
