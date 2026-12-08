@@ -1,5 +1,6 @@
-// Package planner picks the next question: word, blank slot and choices (decoys).
-// Tap only for now; mode changes, hints, stars and unlocks come with the adaptive work.
+// Package planner picks the next question: mode, word, blank slot and choices (decoys).
+// Match and Tap for now; the real mode order (Match → Tap → Trace → Write per word, docs/game-flow.md),
+// hints, stars and unlocks come with the adaptive work.
 //
 // No true randomness: every pick comes from a seed (the attemptId), so the same request
 // always gives the same question and retries are safe.
@@ -16,8 +17,9 @@ import (
 )
 
 const (
-	keepRecent  = 5 // word ids kept in childState.recentWords
-	avoidRecent = 3 // don't ask one of the last 3 words again, if there are others
+	keepRecent   = 5 // word ids kept in childState.recentWords
+	avoidRecent  = 3 // don't ask one of the last 3 words again, if there are others
+	matchChoices = 4 // pictures in a Match question (fewer if there aren't enough words)
 )
 
 // Seed turns any string (attemptId, …) into a repeatable random source.
@@ -46,6 +48,38 @@ func Decoys(ps contract.PieceState) int {
 		return 2
 	default:
 		return 3
+	}
+}
+
+// Next builds the next question: Match or Tap, half each.
+// Placeholder until each word moves through the modes on its own (Sprint 4).
+func Next(c *content.Content, st contract.ChildState, r *rand.Rand) contract.Question {
+	if r.IntN(2) == 0 {
+		return NextMatch(c, st, r)
+	}
+	return NextTap(c, st, r)
+}
+
+// NextMatch builds a Match question: the word's picture among up to 3 others, shuffled.
+func NextMatch(c *content.Content, st contract.ChildState, r *rand.Rand) contract.Question {
+	w := pickWord(c, st, r)
+
+	var others []string
+	for _, o := range c.ActiveWords() {
+		if o.ID != w.ID {
+			others = append(others, o.ID)
+		}
+	}
+	r.Shuffle(len(others), func(i, j int) { others[i], others[j] = others[j], others[i] })
+
+	choices := append([]string{w.ID}, others[:min(matchChoices-1, len(others))]...)
+	r.Shuffle(len(choices), func(i, j int) { choices[i], choices[j] = choices[j], choices[i] })
+
+	return contract.Question{
+		WordId:     w.ID,
+		Mode:       contract.Match,
+		BlankSlots: []int{},
+		Choices:    choices,
 	}
 }
 

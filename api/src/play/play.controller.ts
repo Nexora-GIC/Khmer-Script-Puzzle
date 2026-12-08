@@ -10,8 +10,8 @@ import {
   ApiServiceUnavailableResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { notBuilt } from '../common/not-built';
 import { AttemptResultDto, CreateAttemptDto, SessionDto, StartSessionDto } from './play.dto';
+import { PlayService } from './play.service';
 
 /**
  * Teacher's logged-in device; the child taps their avatar → POST /sessions.
@@ -21,6 +21,8 @@ import { AttemptResultDto, CreateAttemptDto, SessionDto, StartSessionDto } from 
 @ApiCookieAuth('session')
 @Controller()
 export class PlayController {
+  constructor(private readonly play: PlayService) {}
+
   @Post('sessions')
   @ApiOperation({ summary: 'Child starts playing → first question' })
   @ApiCreatedResponse({ type: SessionDto })
@@ -28,7 +30,7 @@ export class PlayController {
   @ApiNotFoundResponse({ description: "Child not in the teacher's classes" })
   @ApiServiceUnavailableResponse({ description: 'Engine down: show "try again"' })
   start(@Body() body: StartSessionDto): Promise<SessionDto> {
-    return notBuilt();
+    return this.play.start(body);
   }
 
   @Post('sessions/:id/end')
@@ -37,7 +39,7 @@ export class PlayController {
   @ApiNoContentResponse()
   @ApiNotFoundResponse()
   end(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
-    return notBuilt();
+    return this.play.end(id);
   }
 
   @Post('attempts')
@@ -47,6 +49,6 @@ export class PlayController {
   @ApiNotFoundResponse({ description: 'Session not found or already ended' })
   @ApiServiceUnavailableResponse({ description: 'Engine down: answer not checked, show "try again"' })
   answer(@Body() body: CreateAttemptDto): Promise<AttemptResultDto> {
-    return notBuilt();
+    return this.play.answer(body);
   }
 }

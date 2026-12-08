@@ -62,3 +62,33 @@ func TestTapBadRequests(t *testing.T) {
 		}
 	}
 }
+
+func TestMatch(t *testing.T) {
+	q := contract.Question{WordId: "fish", Mode: contract.Match, Choices: []string{"hand", "fish", "water"}}
+	if ok, err := Match(q, contract.Answer{PickedWordId: "fish"}); err != nil || !ok {
+		t.Errorf("right pick: %v, %v", ok, err)
+	}
+	if ok, err := Match(q, contract.Answer{PickedWordId: "water"}); err != nil || ok {
+		t.Errorf("wrong pick: %v, %v", ok, err)
+	}
+}
+
+func TestMatchBadRequests(t *testing.T) {
+	q := contract.Question{WordId: "fish", Mode: contract.Match, Choices: []string{"hand", "fish"}}
+	cases := []struct {
+		name    string
+		q       contract.Question
+		a       contract.Answer
+		wantErr string
+	}{
+		{"word not offered", contract.Question{WordId: "fish", Choices: []string{"hand"}}, contract.Answer{PickedWordId: "hand"}, "not one of the choices"},
+		{"no pick", q, contract.Answer{}, "no picture picked"},
+		{"pick not offered", q, contract.Answer{PickedWordId: "water"}, `"water" was not one of the choices`},
+		{"slots instead", q, answer(0, "ត"), "pickedWordId, not slots"},
+	}
+	for _, c := range cases {
+		if _, err := Match(c.q, c.a); err == nil || !strings.Contains(err.Error(), c.wantErr) {
+			t.Errorf("%s: err = %v, want %q", c.name, err, c.wantErr)
+		}
+	}
+}

@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { DbModule } from './db/db.module';
 import { EngineModule } from './engine/engine.module';
+import { ContentModule } from './content/content.module';
 import { HealthModule } from './health/health.module';
 import { AuthModule } from './auth/auth.module';
 import { ClassesModule } from './classes/classes.module';
@@ -15,6 +16,7 @@ import { ExportModule } from './export/export.module';
   imports: [
     DbModule,
     EngineModule,
+    ContentModule,
     HealthModule,
     AuthModule,
     ClassesModule,

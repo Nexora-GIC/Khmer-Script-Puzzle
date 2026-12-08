@@ -25,7 +25,7 @@ export class ChoiceDto {
   @ApiProperty({ type: String, nullable: true, description: 'tap: the piece to show on the button' })
   piece!: string | null;
 
-  @ApiProperty({ type: String, nullable: true, description: 'match: picture URL' })
+  @ApiProperty({ type: String, nullable: true, description: 'match: picture, path on the api (the web adds API_URL in front)' })
   picture!: string | null;
 }
 
@@ -34,10 +34,10 @@ export class QuestionDto {
   @ApiProperty({ enum: MODES, enumName: 'Mode' })
   mode!: (typeof MODES)[number];
 
-  @ApiProperty({ example: '/content/audio/fish.mp3' })
+  @ApiProperty({ description: 'Path on the api: the web adds API_URL in front', example: '/content/audio/fish.mp3' })
   audio!: string;
 
-  @ApiProperty({ type: String, nullable: true, description: 'The word picture. null in match (the child picks it).', example: '/content/pictures/fish.png' })
+  @ApiProperty({ type: String, nullable: true, description: 'The word picture: path on the api (the web adds API_URL in front). null in match (the child picks it).', example: '/content/pictures/fish.png' })
   picture!: string | null;
 
   @ApiProperty({ type: String, nullable: true, description: 'The whole word. Only in match.' })

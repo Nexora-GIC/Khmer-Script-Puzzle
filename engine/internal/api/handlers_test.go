@@ -87,9 +87,7 @@ func TestJudgeRight(t *testing.T) {
 	if res.Next.WordId == "fish" {
 		t.Error("next question repeats the word just answered right")
 	}
-	if res.Next.Mode != contract.Tap || len(res.Next.BlankSlots) != 1 || len(res.Next.Choices) != 2 {
-		t.Errorf("next = %+v, want tap, 1 blank, 2 choices", res.Next)
-	}
+	checkQuestion(t, res.Next)
 	if res.Versions.ContentVersion == "" {
 		t.Error("no versions")
 	}
@@ -134,7 +132,7 @@ func TestJudgeBadRequests(t *testing.T) {
 		"slot out of range":  {func(r *contract.JudgeRequest) { r.Question.BlankSlots = []int{9} }, 400},
 		"slot not answered":  {func(r *contract.JudgeRequest) { r.Answer.Slots = nil }, 400},
 		"piece not a choice": {func(r *contract.JudgeRequest) { r.Answer.Slots[0].Piece = "្ក" }, 400},
-		"match not built":    {func(r *contract.JudgeRequest) { r.Question.Mode = contract.Match }, 501},
+		"trace not built":    {func(r *contract.JudgeRequest) { r.Question.Mode = contract.Trace }, 501},
 	}
 	for name, c := range cases {
 		req := judgeReq("្រ")
@@ -160,9 +158,7 @@ func TestNext(t *testing.T) {
 	var res contract.NextResponse
 	json.Unmarshal(body, &res)
 	q := res.Question
-	if q.Mode != contract.Tap || len(q.BlankSlots) != 1 || len(q.Choices) != 2 {
-		t.Errorf("question = %+v, want tap, 1 blank, 2 choices (new child: 1 decoy)", q)
-	}
+	checkQuestion(t, q)
 	if q.WordId == "elephant" {
 		t.Error("level-2 word given to a level-1 child")
 	}
@@ -170,5 +166,83 @@ func TestNext(t *testing.T) {
 	_, again := post(t, h, "/v1/next", contract.NextRequest{ChildState: newChild()})
 	if !bytes.Equal(body, again) {
 		t.Error("same state gave a different first question")
+	}
+}
+
+// checkQuestion: a valid first-level question, either mode (new child: Tap has 1 decoy).
+func checkQuestion(t *testing.T, q contract.Question) {
+	t.Helper()
+	switch q.Mode {
+	case contract.Match:
+		if len(q.BlankSlots) != 0 || len(q.Choices) != 4 || !slices.Contains(q.Choices, q.WordId) {
+			t.Errorf("question = %+v, want match, no blanks, 4 pictures incl. the word", q)
+		}
+	case contract.Tap:
+		if len(q.BlankSlots) != 1 || len(q.Choices) != 2 {
+			t.Errorf("question = %+v, want tap, 1 blank, 2 choices", q)
+		}
+	default:
+		t.Errorf("mode %q", q.Mode)
+	}
+}
+
+// fish among 4 pictures
+var fishMatch = contract.Question{WordId: "fish", Mode: contract.Match, BlankSlots: []int{}, Choices: []string{"water", "fish", "hand", "elephant"}}
+
+func matchReq(picked string) contract.JudgeRequest {
+	st := newChild()
+	st.Pieces["ត"] = contract.PieceState{Seen: 2, Correct: 1}
+	return contract.JudgeRequest{AttemptId: "m1", ChildState: st, Question: fishMatch, Answer: contract.Answer{PickedWordId: picked}}
+}
+
+func TestJudgeMatchRight(t *testing.T) {
+	code, body := post(t, server(t), "/v1/attempts/judge", matchReq("fish"))
+	if code != http.StatusOK {
+		t.Fatalf("got %d: %s", code, body)
+	}
+	if !bytes.Contains(body, []byte(`"slots":[]`)) {
+		t.Errorf("slots should be an empty list in match: %s", body)
+	}
+	var res contract.JudgeResponse
+	json.Unmarshal(body, &res)
+	if !res.Correct {
+		t.Errorf("result = %+v", res)
+	}
+	if !slices.Equal(res.ChildState.RecentWords, []string{"fish"}) {
+		t.Errorf("recentWords = %v", res.ChildState.RecentWords)
+	}
+	if got := res.ChildState.Pieces["ត"]; got != (contract.PieceState{Seen: 2, Correct: 1}) || len(res.ChildState.Pieces) != 1 {
+		t.Errorf("match changed piece state: %+v", res.ChildState.Pieces)
+	}
+	if res.Next.WordId == "fish" {
+		t.Error("next question repeats the word just answered right")
+	}
+	checkQuestion(t, res.Next)
+}
+
+func TestJudgeMatchWrong(t *testing.T) {
+	code, body := post(t, server(t), "/v1/attempts/judge", matchReq("water"))
+	if code != http.StatusOK {
+		t.Fatalf("got %d: %s", code, body)
+	}
+	var res contract.JudgeResponse
+	json.Unmarshal(body, &res)
+	if res.Correct || len(res.ChildState.Confusions) != 0 || len(res.ChildState.RecentWords) != 0 {
+		t.Errorf("result = %+v", res)
+	}
+	if res.Next.Mode != contract.Match || res.Next.WordId != "fish" || !slices.Equal(res.Next.Choices, fishMatch.Choices) {
+		t.Errorf("wrong answer should repeat the question, got %+v", res.Next)
+	}
+}
+
+func TestJudgeMatchBadRequests(t *testing.T) {
+	h := server(t)
+	for name, req := range map[string]contract.JudgeRequest{
+		"no pick":          matchReq(""),
+		"pick not offered": matchReq("dog"),
+	} {
+		if code, body := post(t, h, "/v1/attempts/judge", req); code != 400 {
+			t.Errorf("%s: got %d, want 400 (%s)", name, code, body)
+		}
 	}
 }

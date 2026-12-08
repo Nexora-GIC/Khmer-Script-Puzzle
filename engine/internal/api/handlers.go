@@ -40,7 +40,7 @@ func (s *Server) Next(w http.ResponseWriter, r *http.Request) {
 	// No attemptId yet: seed from the state, so the same state gives the same first question.
 	seed, _ := json.Marshal(st)
 	writeJSON(w, http.StatusOK, contract.NextResponse{
-		Question: planner.NextTap(s.Content, st, planner.Seed(string(seed))),
+		Question: planner.Next(s.Content, st, planner.Seed(string(seed))),
 		Versions: s.Versions,
 	})
 }
@@ -55,7 +55,7 @@ func (s *Server) Judge(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	q := req.Question
-	if q.Mode != contract.Tap {
+	if q.Mode != contract.Match && q.Mode != contract.Tap {
 		writeError(w, http.StatusNotImplemented, fmt.Sprintf("mode %q not built yet", q.Mode))
 		return
 	}
@@ -64,23 +64,38 @@ func (s *Server) Judge(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, fmt.Sprintf("unknown word %q", q.WordId))
 		return
 	}
-	results, err := judge.Tap(word, q, req.Answer)
-	if err != nil {
-		writeError(w, http.StatusBadRequest, err.Error())
-		return
+
+	var (
+		correct bool
+		st      contract.ChildState
+		slots   = []contract.SlotResult{} // match: none
+	)
+	switch q.Mode {
+	case contract.Match:
+		// Whole-word recognition: no piece is judged, so piece mastery and confusions stay as they are.
+		var err error
+		if correct, err = judge.Match(q, req.Answer); err != nil {
+			writeError(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		st = mastery.Clone(req.ChildState)
+	case contract.Tap:
+		results, err := judge.Tap(word, q, req.Answer)
+		if err != nil {
+			writeError(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		st = mastery.Record(req.ChildState, results)
+		correct = judge.AllCorrect(results)
+		for _, res := range results {
+			slots = append(slots, contract.SlotResult{Slot: res.Slot, Correct: res.Correct, Expected: res.Expected, Given: res.Given})
+		}
 	}
 
-	st := mastery.Record(req.ChildState, results)
-	correct := judge.AllCorrect(results)
 	next := q // wrong → try the same question again
 	if correct {
 		st.RecentWords = planner.Remember(st.RecentWords, q.WordId)
-		next = planner.NextTap(s.Content, st, planner.Seed(req.AttemptId))
-	}
-
-	slots := make([]contract.SlotResult, len(results))
-	for i, res := range results {
-		slots[i] = contract.SlotResult{Slot: res.Slot, Correct: res.Correct, Expected: res.Expected, Given: res.Given}
+		next = planner.Next(s.Content, st, planner.Seed(req.AttemptId))
 	}
 	writeJSON(w, http.StatusOK, contract.JudgeResponse{
 		AttemptId:  req.AttemptId,

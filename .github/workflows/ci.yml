@@ -61,6 +61,8 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci --no-audit --no-fund
+      - name: Api client from api/openapi.json
+        run: npm run gen:api
       - run: npm run build
 
   ml:

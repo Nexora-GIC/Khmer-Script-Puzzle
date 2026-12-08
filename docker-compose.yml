@@ -53,6 +53,7 @@ services:
     user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
     environment:
       API_PROXY: http://api:3000
+      VITE_MOCK: ${VITE_MOCK:-}
     ports: ["${WEB_PORT:-5180}:5180"]
     volumes:
       - .:/repo:z

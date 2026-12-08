@@ -1,5 +1,5 @@
 // Package judge decides whether an answer is right, slot by slot.
-// Tap only for now; match, trace and write come in later sprints.
+// Match and Tap for now; trace and write come in later sprints.
 package judge
 
 import (
@@ -60,6 +60,24 @@ func Tap(w content.Word, q contract.Question, a contract.Answer) ([]Result, erro
 		results = append(results, Result{Slot: s, Expected: want, Given: g, Correct: g == want})
 	}
 	return results, nil
+}
+
+// Match judges the picture a child picked: right if it is the question's word.
+// An error means the request itself is wrong (no pick, a pick that wasn't offered…), not the child.
+func Match(q contract.Question, a contract.Answer) (bool, error) {
+	if !slices.Contains(q.Choices, q.WordId) {
+		return false, fmt.Errorf("word %q is not one of the choices", q.WordId)
+	}
+	if len(a.Slots) > 0 {
+		return false, fmt.Errorf("match is answered with pickedWordId, not slots")
+	}
+	if a.PickedWordId == "" {
+		return false, fmt.Errorf("no picture picked")
+	}
+	if !slices.Contains(q.Choices, a.PickedWordId) {
+		return false, fmt.Errorf("%q was not one of the choices", a.PickedWordId)
+	}
+	return a.PickedWordId == q.WordId, nil
 }
 
 // AllCorrect reports whether every slot is right.
