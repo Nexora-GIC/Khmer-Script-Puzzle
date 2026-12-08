@@ -100,7 +100,8 @@ Difficulty is automatic and per child (decoys, modes, levels). Mistakes are what
 | Random word from unlocked levels, avoid last 3, skip inactive | Built (engine) |
 | Wrong → same question | Built (engine) |
 | Tap: weakest slot blank, decoys 1 → 3, confused pieces first | Built (engine) |
-| Modes per word, 3-in-a-row pass | To build |
+| Match: the word's picture among 3 others; no effect on piece mastery | Built (engine) |
+| Modes per word, 3-in-a-row pass | To build (for now: Match or Tap, half each) |
 | Hint on 2nd wrong, answer on 3rd | To build |
 | Stars, streak | To build |
 | Level unlock | To build |
