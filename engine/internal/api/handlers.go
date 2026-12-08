@@ -85,7 +85,7 @@ func (s *Server) Judge(w http.ResponseWriter, r *http.Request) {
 			writeError(w, http.StatusBadRequest, err.Error())
 			return
 		}
-		st = mastery.Record(req.ChildState, results)
+		st = mastery.Record(req.ChildState, results, mastery.Guess(q))
 		correct = judge.AllCorrect(results)
 		for _, res := range results {
 			slots = append(slots, contract.SlotResult{Slot: res.Slot, Correct: res.Correct, Expected: res.Expected, Given: res.Given})

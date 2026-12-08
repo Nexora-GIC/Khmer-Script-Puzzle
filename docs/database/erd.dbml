@@ -67,9 +67,25 @@ Table samples {
   created_at timestamptz [not null, default: `now()`]
 }
 
+Table login_sessions {
+  token_hash text [pk, note: 'hash of the cookie token']
+  user_id uuid [note: 'teacher login']
+  child_id uuid [note: 'parent login (parent code)']
+  created_at timestamptz [not null, default: `now()`]
+  expires_at timestamptz [not null]
+  Note: 'One per signed-in browser. Exactly one of user_id / child_id is set.'
+
+  indexes {
+    user_id
+    child_id
+  }
+}
+
 Ref: classes.teacher_id > users.id
 Ref: children.class_id > classes.id [delete: cascade]
 Ref: sessions.child_id > children.id [delete: cascade]
 Ref: attempts.session_id > sessions.id [delete: cascade]
 Ref: attempts.child_id > children.id [delete: cascade]
 Ref: samples.child_id > children.id [delete: cascade]
+Ref: login_sessions.user_id > users.id [delete: cascade]
+Ref: login_sessions.child_id > children.id [delete: cascade]

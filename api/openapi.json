@@ -91,6 +91,9 @@
           },
           "401": {
             "description": "Wrong email or password"
+          },
+          "429": {
+            "description": "Too many wrong tries from this network: wait 15 minutes"
           }
         },
         "summary": "Teacher logs in (sets the session cookie)",
@@ -126,6 +129,9 @@
           },
           "401": {
             "description": "Unknown code"
+          },
+          "429": {
+            "description": "Too many wrong tries from this network: wait 15 minutes"
           }
         },
         "summary": "Parent logs in with the code from the teacher (sees one child only)",
@@ -143,12 +149,7 @@
             "description": ""
           }
         },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "summary": "Clears the session cookie",
+        "summary": "Ends this login and clears the cookie (fine to call when logged out)",
         "tags": [
           "auth"
         ]
@@ -201,6 +202,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Logged in as a parent"
           }
         },
         "security": [
@@ -236,6 +243,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Logged in as a parent"
           }
         },
         "security": [
@@ -272,6 +285,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Logged in as a parent"
           },
           "404": {
             "description": ""
@@ -319,6 +338,12 @@
               }
             }
           },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Logged in as a parent"
+          },
           "404": {
             "description": ""
           }
@@ -360,6 +385,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Logged in as a parent"
           },
           "404": {
             "description": ""
@@ -407,6 +438,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Logged in as a parent"
           },
           "404": {
             "description": ""
@@ -457,6 +494,12 @@
               }
             }
           },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Logged in as a parent"
+          },
           "404": {
             "description": ""
           }
@@ -486,6 +529,12 @@
         "responses": {
           "204": {
             "description": ""
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Logged in as a parent"
           },
           "404": {
             "description": ""
@@ -526,6 +575,12 @@
               }
             }
           },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Logged in as a parent"
+          },
           "404": {
             "description": ""
           }
@@ -535,7 +590,7 @@
             "session": []
           }
         ],
-        "summary": "Make a new parent code (the old one stops working)",
+        "summary": "Make a new parent code (the old one stops working and its parent is logged out)",
         "tags": [
           "children"
         ]
@@ -565,6 +620,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Not logged in"
           },
           "403": {
             "description": "No parent consent yet"
@@ -603,6 +661,9 @@
         "responses": {
           "204": {
             "description": ""
+          },
+          "401": {
+            "description": "Not logged in"
           },
           "404": {
             "description": ""
@@ -643,6 +704,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Not logged in"
           },
           "404": {
             "description": "Session not found or already ended"
@@ -689,11 +753,13 @@
           },
           "password": {
             "type": "string",
-            "minLength": 8
+            "minLength": 8,
+            "maxLength": 200
           },
           "name": {
             "type": "string",
-            "example": "Sok Dara"
+            "example": "Sok Dara",
+            "maxLength": 100
           }
         },
         "required": [
@@ -782,7 +848,7 @@
         "properties": {
           "code": {
             "type": "string",
-            "description": "Code the teacher gave the parent",
+            "description": "Code the teacher gave the parent (case, spaces and dashes ignored)",
             "example": "K7P4QX"
           }
         },
@@ -821,7 +887,8 @@
         "properties": {
           "name": {
             "type": "string",
-            "example": "Grade 1A"
+            "example": "Grade 1A",
+            "maxLength": 60
           }
         },
         "required": [
@@ -832,7 +899,8 @@
         "type": "object",
         "properties": {
           "name": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 60
           }
         }
       },
@@ -890,11 +958,13 @@
         "properties": {
           "firstName": {
             "type": "string",
-            "example": "Dara"
+            "example": "Dara",
+            "maxLength": 50
           },
           "avatar": {
             "type": "string",
-            "example": "elephant"
+            "example": "elephant",
+            "pattern": "^[a-z0-9-]{1,40}$"
           }
         },
         "required": [
@@ -906,14 +976,16 @@
         "type": "object",
         "properties": {
           "firstName": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 50
           },
           "avatar": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^[a-z0-9-]{1,40}$"
           },
           "consent": {
             "type": "boolean",
-            "description": "Teacher records that the parent gave consent"
+            "description": "Teacher records that the parent gave consent (true sets consentAt, false clears it)"
           }
         }
       },

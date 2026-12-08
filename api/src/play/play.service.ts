@@ -1,6 +1,7 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import { DataSource, IsNull } from 'typeorm';
+import { DataSource, EntityManager, IsNull } from 'typeorm';
 import { Child } from '../children/child.entity';
+import { ownedChild } from '../children/ownership';
 import { ContentService } from '../content/content.service';
 import { EngineService } from '../engine/engine.service';
 import { Attempt } from './attempt.entity';
@@ -18,7 +19,7 @@ function requireUuid(value: unknown, name: string): string {
  * Sessions and answers. Every answer: engine judges it → one transaction saves the attempt,
  * the child's new state and the next question. Engine down → 503 and nothing is saved; the web
  * sends the same attemptId again.
- * TODO(login): only the logged-in teacher's own children (comes with the login API).
+ * Only the logged-in teacher's own children: anyone else's child or session → 404.
  */
 @Injectable()
 export class PlayService {
@@ -28,11 +29,10 @@ export class PlayService {
     private readonly content: ContentService,
   ) {}
 
-  async start(body: StartSessionDto): Promise<SessionDto> {
+  async start(teacherId: string, body: StartSessionDto): Promise<SessionDto> {
     const childId = requireUuid(body?.childId, 'childId');
     if (!body.appVersion) throw new BadRequestException('appVersion is needed');
-    const child = await this.db.getRepository(Child).findOneBy({ id: childId });
-    if (!child) throw new NotFoundException('Child not found');
+    const child = await ownedChild(this.db.manager, teacherId, childId);
     if (!child.consent) throw new ForbiddenException('No parent consent yet');
 
     const { question } = await this.engine.next(child.state);
@@ -42,14 +42,15 @@ export class PlayService {
     return { id: session.id, question: toQuestionDto(this.content, question) };
   }
 
-  async end(id: string): Promise<void> {
+  async end(teacherId: string, id: string): Promise<void> {
+    await this.ownedSession(this.db.manager, teacherId, id);
     const res = await this.db
       .getRepository(Session)
       .update({ id, endedAt: IsNull() }, { endedAt: new Date(), currentQuestion: null });
     if (!res.affected) throw new NotFoundException('Session not found or already ended');
   }
 
-  async answer(body: CreateAttemptDto): Promise<AttemptResultDto> {
+  async answer(teacherId: string, body: CreateAttemptDto): Promise<AttemptResultDto> {
     const attemptId = requireUuid(body?.attemptId, 'attemptId');
     const sessionId = requireUuid(body?.sessionId, 'sessionId');
 
@@ -59,6 +60,9 @@ export class PlayService {
       if (!session || session.endedAt || !session.currentQuestion) {
         throw new NotFoundException('Session not found or already ended');
       }
+      await ownedChild(m, teacherId, session.childId).catch(() => {
+        throw new NotFoundException('Session not found or already ended');
+      });
 
       // A retry of an answer already saved: same result, nothing counted twice.
       const saved = await m.findOneBy(Attempt, { id: attemptId });
@@ -101,5 +105,14 @@ export class PlayService {
         next: toQuestionDto(this.content, res.next),
       };
     });
+  }
+
+  private async ownedSession(m: EntityManager, teacherId: string, id: string): Promise<Session> {
+    const session = await m.findOneBy(Session, { id });
+    if (!session) throw new NotFoundException('Session not found or already ended');
+    await ownedChild(m, teacherId, session.childId).catch(() => {
+      throw new NotFoundException('Session not found or already ended');
+    });
+    return session;
   }
 }

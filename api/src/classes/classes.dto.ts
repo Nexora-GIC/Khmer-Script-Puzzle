@@ -1,4 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsOptional, IsString, Length } from 'class-validator';
+import { Trim } from '../common/validation';
 
 export class ClassDto {
   @ApiProperty({ format: 'uuid' })
@@ -15,11 +17,18 @@ export class ClassDto {
 }
 
 export class CreateClassDto {
-  @ApiProperty({ example: 'Grade 1A' })
+  @ApiProperty({ example: 'Grade 1A', maxLength: 60 })
+  @Trim()
+  @IsString()
+  @Length(1, 60)
   name!: string;
 }
 
 export class UpdateClassDto {
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 60 })
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @Length(1, 60)
   name?: string;
 }

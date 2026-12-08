@@ -88,6 +88,23 @@ Difficulty is automatic and per child (decoys, modes, levels). Mistakes are what
 - Words are changed only in the repo (PR), never from the dashboard.
 - Inactive words still show in a child's history (greyed out), never in "what to practise".
 
+## Mastery (learner model)
+
+Per child, per letter piece: a number from 0 to 1 = chance the child knows it (BKT).
+Updated by the engine after every judged piece (Tap now; Trace and Write later). Match changes nothing.
+
+| Value | | Meaning |
+|---|---|---|
+| Start | 0.2 | piece never answered |
+| Learn | 0.15 | chance of learning it from one answer |
+| Slip | 0.1 | knows it, answers wrong |
+| Guess | Tap: 1 ÷ buttons · Trace 0.3 · Write 0.05 | right without knowing it |
+| Mastered | ≥ 0.95 | |
+
+Example, Tap with 4 buttons: right 0.55 → right 0.84 → wrong 0.51 → right 0.82 → right 0.95 (mastered).
+Mix-ups are counted per piece (asked → given); the most frequent feed decoys, the dashboard and the parent report.
+Numbers live in `engine/internal/mastery/bkt.go`; tune them after the team try-out.
+
 ## Later ideas (not planned)
 
 - Challenge mode: optional, separate from learning — timer, lives, no hints.
@@ -101,6 +118,7 @@ Difficulty is automatic and per child (decoys, modes, levels). Mistakes are what
 | Wrong → same question | Built (engine) |
 | Tap: weakest slot blank, decoys 1 → 3, confused pieces first | Built (engine) |
 | Match: the word's picture among 3 others; no effect on piece mastery | Built (engine) |
+| Mastery per piece (BKT), top mix-ups | Built (engine) |
 | Modes per word, 3-in-a-row pass | To build (for now: Match or Tap, half each) |
 | Hint on 2nd wrong, answer on 3rd | To build |
 | Stars, streak | To build |
