@@ -1,4 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsBoolean, IsOptional, IsString, Length, Matches } from 'class-validator';
+import { Trim } from '../common/validation';
+
+const AVATAR = /^[a-z0-9-]{1,40}$/;
 
 export class ChildDto {
   @ApiProperty({ format: 'uuid' })
@@ -27,21 +31,35 @@ export class ChildDto {
 }
 
 export class CreateChildDto {
-  @ApiProperty({ example: 'Dara' })
+  @ApiProperty({ example: 'Dara', maxLength: 50 })
+  @Trim()
+  @IsString()
+  @Length(1, 50)
   firstName!: string;
 
-  @ApiProperty({ example: 'elephant' })
+  @ApiProperty({ example: 'elephant', pattern: AVATAR.source })
+  @IsString()
+  @Matches(AVATAR)
   avatar!: string;
 }
 
 export class UpdateChildDto {
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 50 })
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @Length(1, 50)
   firstName?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ pattern: AVATAR.source })
+  @IsOptional()
+  @IsString()
+  @Matches(AVATAR)
   avatar?: string;
 
-  @ApiPropertyOptional({ description: 'Teacher records that the parent gave consent' })
+  @ApiPropertyOptional({ description: 'Teacher records that the parent gave consent (true sets consentAt, false clears it)' })
+  @IsOptional()
+  @IsBoolean()
   consent?: boolean;
 }
 

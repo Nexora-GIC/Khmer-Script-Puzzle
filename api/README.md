@@ -26,13 +26,25 @@ Locally everything runs from the root: `docker compose up --watch --build`
 `docker compose exec api npm run migration:run`.
 Sample teacher, class and children (dev only, safe to rerun, prints the child ids):
 `docker compose exec api npm run seed`.
+Forgotten password (no email reset): `docker compose exec api npm run reset-password -- <email>`
+prints a new one (`reset-password:prod` on the server).
+
+## Login
+- httpOnly cookie `session` = random token; `login_sessions` stores its hash (30 days).
+  Teacher: email + password. Parent: the child's parent code (sees that child only).
+- `AuthGuard` runs on every route; default = teacher only. `@Public()` = no login,
+  `@ParentAllowed()` = parents too. `@TeacherId()` gives the teacher's id.
+- Another teacher's class/child/session → 404 (`children/ownership.ts`).
+- 10 wrong logins/parent codes from one IP in 15 min → 429. Set `TRUST_PROXY` behind a proxy.
+- Production cookie is `Secure`: serve over HTTPS.
+- DTOs with class-validator rules use `@UsePipes(validate)` (`common/validation.ts`).
 
 Without Docker for the api itself: `npm i && cp .env.example .env && npm run gen:engine`,
 then `docker compose up -d db engine` from the root and `npm run start:dev` here.
 
 ## Production (machine 1)
 ```sh
-cp .env.example .env      # set ENGINE_URL, ENGINE_KEY, SESSION_SECRET, DB_PASSWORD
+cp .env.example .env      # set ENGINE_URL, ENGINE_KEY, SESSION_SECRET, DB_PASSWORD, TRUST_PROXY
 docker compose up -d --build
 docker compose exec api npm run migration:run:prod
 ```

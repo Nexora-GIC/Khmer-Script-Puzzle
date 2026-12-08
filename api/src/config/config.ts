@@ -16,6 +16,11 @@ export const config = {
   engineKey: required('ENGINE_KEY'),
   engineTimeoutMs: 2000,
   production: process.env.NODE_ENV === 'production',
+  /** Hashes login tokens and parent codes. Changing it logs everyone out and voids parent codes. */
+  sessionSecret: required('SESSION_SECRET'),
+  sessionDays: 30,
+  /** Proxies in front of the api (load balancer, Caddy), so req.ip is the real client. 0 in dev. */
+  trustProxy: Number(process.env.TRUST_PROXY ?? 0),
   /** api/content in dev, /app/content (mounted) in production. */
   contentDir: join(__dirname, '..', '..', 'content'),
 };

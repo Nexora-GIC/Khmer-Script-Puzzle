@@ -1,6 +1,8 @@
 import { Controller, Get } from '@nestjs/common';
+import { Public } from '../auth/auth.decorators';
 import { EngineService } from '../engine/engine.service';
 
+@Public()
 @Controller()
 export class HealthController {
   constructor(private readonly engine: EngineService) {}

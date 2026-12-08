@@ -5,7 +5,7 @@
 <style>
 /* VOICE work: a database diagram for the lecturer and the team
    IDEA the same dark board as docs/architecture, so all diagrams read as one set
-   PICTURE six tables with every column, foreign keys drawn as arrows to the key they point at
+   PICTURE seven tables with every column, foreign keys drawn as arrows to the key they point at
    COLOUR fixed night ground #0d1117; grey accounts, teal child, blue play history, purple samples
    TYPE DejaVu Sans / system sans, mono for types and labels, as in the repo diagram
    LAYOUT one full-width figure, key and notes inside it; scrolls sideways under 900px */
@@ -34,12 +34,12 @@ text{font-family:"DejaVu Sans","Segoe UI",system-ui,sans-serif}
 <body>
 <figure>
 <div class="scroll">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 830" role="img" aria-label="Database: a teacher (users) has classes; a class has children; a child has sessions, attempts and handwriting samples; each attempt belongs to a session. Deleting a class deletes everything under it.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 850" role="img" aria-label="Database: a teacher (users) has classes; each signed-in browser is a login session of a teacher or a parent (via a child); a class has children; a child has sessions, attempts and handwriting samples; each attempt belongs to a session. Deleting a class deletes everything under it.">
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/></marker>
   </defs>
-  <rect width="1400" height="830" fill="#0d1117"/>
+  <rect width="1400" height="850" fill="#0d1117"/>
   <rect x="50" y="30" width="270" height="178" rx="10" fill="#161b22" stroke="#9aa4b2" stroke-width="2"/>
   <path d="M51,70 V40 a9,9 0 0 1 9,-9 H310 a9,9 0 0 1 9,9 V70 z" fill="#1c2129"/>
   <line x1="50" y1="70" x2="320" y2="70" stroke="#9aa4b2" stroke-width="1.2"/>
@@ -110,26 +110,47 @@ text{font-family:"DejaVu Sans","Segoe UI",system-ui,sans-serif}
   <line x1="410" y1="278" x2="660" y2="278" stroke="#21262d"/>
   <text class="c" x="446" y="296">created_at</text>
   <text class="ty" x="656" y="295" text-anchor="end">timestamptz</text>
-  <rect x="400" y="380" width="270" height="178" rx="10" fill="#161b22" stroke="#a38be0" stroke-width="2"/>
-  <path d="M401,420 V390 a9,9 0 0 1 9,-9 H660 a9,9 0 0 1 9,9 V420 z" fill="#211c33"/>
-  <line x1="400" y1="420" x2="670" y2="420" stroke="#a38be0" stroke-width="1.2"/>
-  <text class="t" x="416" y="406">samples</text>
-  <text class="k PK" x="414" y="437">PK</text>
-  <text class="c" x="446" y="438">id</text>
-  <text class="ty" x="656" y="437" text-anchor="end">uuid</text>
-  <line x1="410" y1="446" x2="660" y2="446" stroke="#21262d"/>
-  <text class="k FK" x="414" y="463">FK</text>
-  <text class="c nl" x="446" y="464">child_id</text>
-  <text class="ty" x="656" y="463" text-anchor="end">uuid</text>
-  <line x1="410" y1="472" x2="660" y2="472" stroke="#21262d"/>
-  <text class="c" x="446" y="490">piece</text>
-  <text class="ty" x="656" y="489" text-anchor="end">text</text>
-  <line x1="410" y1="498" x2="660" y2="498" stroke="#21262d"/>
-  <text class="c" x="446" y="516">strokes</text>
-  <text class="ty" x="656" y="515" text-anchor="end">jsonb</text>
-  <line x1="410" y1="524" x2="660" y2="524" stroke="#21262d"/>
-  <text class="c" x="446" y="542">created_at</text>
-  <text class="ty" x="656" y="541" text-anchor="end">timestamptz</text>
+  <rect x="400" y="360" width="270" height="178" rx="10" fill="#161b22" stroke="#9aa4b2" stroke-width="2"/>
+  <path d="M401,400 V370 a9,9 0 0 1 9,-9 H660 a9,9 0 0 1 9,9 V400 z" fill="#1c2129"/>
+  <line x1="400" y1="400" x2="670" y2="400" stroke="#9aa4b2" stroke-width="1.2"/>
+  <text class="t" x="416" y="386">login_sessions</text>
+  <text class="k PK" x="414" y="417">PK</text>
+  <text class="c" x="446" y="418">token_hash</text>
+  <text class="ty" x="656" y="417" text-anchor="end">text</text>
+  <line x1="410" y1="426" x2="660" y2="426" stroke="#21262d"/>
+  <text class="k FK" x="414" y="443">FK</text>
+  <text class="c nl" x="446" y="444">user_id</text>
+  <text class="ty" x="656" y="443" text-anchor="end">uuid</text>
+  <line x1="410" y1="452" x2="660" y2="452" stroke="#21262d"/>
+  <text class="k FK" x="414" y="469">FK</text>
+  <text class="c nl" x="446" y="470">child_id</text>
+  <text class="ty" x="656" y="469" text-anchor="end">uuid</text>
+  <line x1="410" y1="478" x2="660" y2="478" stroke="#21262d"/>
+  <text class="c" x="446" y="496">created_at</text>
+  <text class="ty" x="656" y="495" text-anchor="end">timestamptz</text>
+  <line x1="410" y1="504" x2="660" y2="504" stroke="#21262d"/>
+  <text class="c" x="446" y="522">expires_at</text>
+  <text class="ty" x="656" y="521" text-anchor="end">timestamptz</text>
+  <rect x="750" y="290" width="270" height="178" rx="10" fill="#161b22" stroke="#a38be0" stroke-width="2"/>
+  <path d="M751,330 V300 a9,9 0 0 1 9,-9 H1010 a9,9 0 0 1 9,9 V330 z" fill="#211c33"/>
+  <line x1="750" y1="330" x2="1020" y2="330" stroke="#a38be0" stroke-width="1.2"/>
+  <text class="t" x="766" y="316">samples</text>
+  <text class="k PK" x="764" y="347">PK</text>
+  <text class="c" x="796" y="348">id</text>
+  <text class="ty" x="1006" y="347" text-anchor="end">uuid</text>
+  <line x1="760" y1="356" x2="1010" y2="356" stroke="#21262d"/>
+  <text class="k FK" x="764" y="373">FK</text>
+  <text class="c nl" x="796" y="374">child_id</text>
+  <text class="ty" x="1006" y="373" text-anchor="end">uuid</text>
+  <line x1="760" y1="382" x2="1010" y2="382" stroke="#21262d"/>
+  <text class="c" x="796" y="400">piece</text>
+  <text class="ty" x="1006" y="399" text-anchor="end">text</text>
+  <line x1="760" y1="408" x2="1010" y2="408" stroke="#21262d"/>
+  <text class="c" x="796" y="426">strokes</text>
+  <text class="ty" x="1006" y="425" text-anchor="end">jsonb</text>
+  <line x1="760" y1="434" x2="1010" y2="434" stroke="#21262d"/>
+  <text class="c" x="796" y="452">created_at</text>
+  <text class="ty" x="1006" y="451" text-anchor="end">timestamptz</text>
   <rect x="750" y="30" width="270" height="204" rx="10" fill="#161b22" stroke="#4f8fe0" stroke-width="2"/>
   <path d="M751,70 V40 a9,9 0 0 1 9,-9 H1010 a9,9 0 0 1 9,9 V70 z" fill="#14243a"/>
   <line x1="750" y1="70" x2="1020" y2="70" stroke="#4f8fe0" stroke-width="1.2"/>
@@ -203,10 +224,13 @@ text{font-family:"DejaVu Sans","Segoe UI",system-ui,sans-serif}
   <path class="ln" d="M1100,109 H1062 V83 H1020" marker-end="url(#a)"/>
   <path class="ln" d="M750,109 H710"/>
   <path class="ln" d="M1100,135 H1082 V272 H710"/>
-  <path class="ln" d="M670,459 H710 V83 H670" marker-end="url(#a)"/>
+  <path class="ln" d="M670,465 H710 V83 H670" marker-end="url(#a)"/>
+  <path class="ln" d="M750,369 H710"/>
+  <path class="ln" d="M400,439 H340 V190 H320" marker-end="url(#a)"/>
   <circle cx="710" cy="109" r="3.5" fill="#8b949e"/>
   <circle cx="710" cy="272" r="3.5" fill="#8b949e"/>
-  <rect class="zone" x="50" y="600" width="650" height="205" rx="12"/>
+  <circle cx="710" cy="369" r="3.5" fill="#8b949e"/>
+  <rect class="zone" x="50" y="600" width="650" height="225" rx="12"/>
   <text class="zlabel" x="70" y="628">KEY</text>
   <rect x="70" y="648" width="14" height="14" rx="3" fill="#1c2129" stroke="#9aa4b2" stroke-width="2"/><text class="leg" x="94" y="660">Accounts</text>
   <rect x="70" y="678" width="14" height="14" rx="3" fill="#123a37" stroke="#2ec4b0" stroke-width="2"/><text class="leg" x="94" y="690">Child + progress</text>
@@ -219,16 +243,17 @@ text{font-family:"DejaVu Sans","Segoe UI",system-ui,sans-serif}
   <path class="ln" d="M520,655 H560" marker-end="url(#a)"/><text class="leg" x="572" y="660">many → one</text>
   <path class="ln" d="M520,685 H560"/><text class="leg" x="572" y="690">delete cascades</text>
   <path class="ln dash" d="M520,715 H560"/><text class="leg" x="572" y="720">delete blocked</text>
-  <rect class="zone" x="750" y="600" width="620" height="205" rx="12"/>
+  <rect class="zone" x="750" y="600" width="620" height="225" rx="12"/>
   <text class="zlabel" x="770" y="628">NOTES</text>
   <text class="s" x="770" y="658">users are teachers only; a parent signs in with the child&#x27;s parent code</text>
-  <text class="s" x="770" y="677">children.state is the engine&#x27;s ChildState, stored as is</text>
-  <text class="s" x="770" y="696">sessions.current_question is the question waiting for an answer</text>
-  <text class="s" x="770" y="715">attempts.id is the attemptId sent to the engine, so a retry is safe</text>
-  <text class="s" x="770" y="734">attempts.answer holds the strokes in Trace and Write</text>
-  <text class="s" x="770" y="753">samples.child_id null = a team sample</text>
-  <text class="s" x="770" y="772">Deleting a class deletes its children and all their data;</text>
-  <text class="s" x="770" y="791">a teacher can&#x27;t be deleted while they still have classes</text>
+  <text class="s" x="770" y="677">login_sessions: one per signed-in browser (teacher: user_id, parent: child_id)</text>
+  <text class="s" x="770" y="696">children.state is the engine&#x27;s ChildState, stored as is</text>
+  <text class="s" x="770" y="715">sessions.current_question is the question waiting for an answer</text>
+  <text class="s" x="770" y="734">attempts.id is the attemptId sent to the engine, so a retry is safe</text>
+  <text class="s" x="770" y="753">attempts.answer holds the strokes in Trace and Write</text>
+  <text class="s" x="770" y="772">samples.child_id null = a team sample</text>
+  <text class="s" x="770" y="791">Deleting a class deletes its children and all their data;</text>
+  <text class="s" x="770" y="810">a teacher can&#x27;t be deleted while they still have classes</text>
 </svg>
 </div>
 <figcaption>Akkhara database (PostgreSQL). A teacher has classes, a class has children, and everything a child does hangs off the child. Source: <code>docs/database/erd.dbml</code>.</figcaption>

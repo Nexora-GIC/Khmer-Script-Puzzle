@@ -12,15 +12,20 @@
     "migration:run": "typeorm-ts-node-commonjs -d src/db/data-source.ts migration:run",
     "migration:revert": "typeorm-ts-node-commonjs -d src/db/data-source.ts migration:revert",
     "migration:run:prod": "typeorm -d dist/db/data-source.js migration:run",
-    "seed": "ts-node src/db/seed.ts"
+    "seed": "ts-node src/db/seed.ts",
+    "reset-password": "ts-node src/db/reset-password.ts",
+    "reset-password:prod": "node dist/db/reset-password.js"
   },
   "dependencies": {
+    "@fastify/cookie": "^11.1.5",
     "@fastify/static": "^10.1.12",
     "@nestjs/common": "^12.6.2",
     "@nestjs/core": "^12.6.2",
     "@nestjs/platform-fastify": "^12.6.2",
     "@nestjs/swagger": "^12.1.2",
     "@nestjs/typeorm": "^12.0.3",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.15.1",
     "dotenv": "^18.0.10",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",

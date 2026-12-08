@@ -9,7 +9,9 @@ import {
   ApiOperation,
   ApiServiceUnavailableResponse,
   ApiTags,
+  ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
+import { TeacherId } from '../auth/auth.decorators';
 import { AttemptResultDto, CreateAttemptDto, SessionDto, StartSessionDto } from './play.dto';
 import { PlayService } from './play.service';
 
@@ -19,6 +21,7 @@ import { PlayService } from './play.service';
  */
 @ApiTags('play')
 @ApiCookieAuth('session')
+@ApiUnauthorizedResponse({ description: 'Not logged in' })
 @Controller()
 export class PlayController {
   constructor(private readonly play: PlayService) {}
@@ -29,8 +32,8 @@ export class PlayController {
   @ApiForbiddenResponse({ description: 'No parent consent yet' })
   @ApiNotFoundResponse({ description: "Child not in the teacher's classes" })
   @ApiServiceUnavailableResponse({ description: 'Engine down: show "try again"' })
-  start(@Body() body: StartSessionDto): Promise<SessionDto> {
-    return this.play.start(body);
+  start(@TeacherId() teacherId: string, @Body() body: StartSessionDto): Promise<SessionDto> {
+    return this.play.start(teacherId, body);
   }
 
   @Post('sessions/:id/end')
@@ -38,8 +41,8 @@ export class PlayController {
   @ApiOperation({ summary: 'Child stops playing' })
   @ApiNoContentResponse()
   @ApiNotFoundResponse()
-  end(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
-    return this.play.end(id);
+  end(@TeacherId() teacherId: string, @Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    return this.play.end(teacherId, id);
   }
 
   @Post('attempts')
@@ -48,7 +51,7 @@ export class PlayController {
   @ApiOkResponse({ type: AttemptResultDto })
   @ApiNotFoundResponse({ description: 'Session not found or already ended' })
   @ApiServiceUnavailableResponse({ description: 'Engine down: answer not checked, show "try again"' })
-  answer(@Body() body: CreateAttemptDto): Promise<AttemptResultDto> {
-    return this.play.answer(body);
+  answer(@TeacherId() teacherId: string, @Body() body: CreateAttemptDto): Promise<AttemptResultDto> {
+    return this.play.answer(teacherId, body);
   }
 }

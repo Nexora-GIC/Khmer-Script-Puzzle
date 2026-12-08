@@ -1,26 +1,46 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
+import { IsEmail, IsString, Length, MaxLength } from 'class-validator';
+import { Trim } from '../common/validation';
+
+const Email = () => Transform(({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value));
 
 export class RegisterDto {
   @ApiProperty({ example: 'teacher@school.edu.kh' })
+  @Email()
+  @IsEmail()
+  @MaxLength(200)
   email!: string;
 
-  @ApiProperty({ minLength: 8 })
+  @ApiProperty({ minLength: 8, maxLength: 200 })
+  @IsString()
+  @Length(8, 200)
   password!: string;
 
-  @ApiProperty({ example: 'Sok Dara' })
+  @ApiProperty({ example: 'Sok Dara', maxLength: 100 })
+  @Trim()
+  @IsString()
+  @Length(1, 100)
   name!: string;
 }
 
 export class LoginDto {
   @ApiProperty()
+  @Email()
+  @IsString()
+  @MaxLength(200)
   email!: string;
 
   @ApiProperty()
+  @IsString()
+  @MaxLength(200)
   password!: string;
 }
 
 export class ParentLoginDto {
-  @ApiProperty({ description: 'Code the teacher gave the parent', example: 'K7P4QX' })
+  @ApiProperty({ description: 'Code the teacher gave the parent (case, spaces and dashes ignored)', example: 'K7P4QX' })
+  @IsString()
+  @MaxLength(20)
   code!: string;
 }
 
