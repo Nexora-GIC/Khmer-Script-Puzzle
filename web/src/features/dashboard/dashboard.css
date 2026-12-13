@@ -1,0 +1,308 @@
+.home {
+    --content: 480px;
+    /* The tab bar must span the full width, so the sections centre themselves
+       instead of using the .screen side padding. */
+    padding-inline: 0;
+    /* sky behind the top section, grass below (y = 256 in the design) */
+    background: linear-gradient(var(--sky-blue) 256px, var(--grass) 256px);
+}
+.home__top,
+.hero,
+.modes {
+    width: min(100% - 2 * var(--gutter), var(--content));
+    margin-inline: auto;
+}
+
+/* ───────── top bar ───────── */
+.home__top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-top: 16px;
+}
+.home__avatar {
+    flex: none;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+.home__who {
+    flex: 1;
+    min-width: 0;
+}
+.home__hello {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+.home__guest {
+    padding: 2px 10px;
+    font-size: 12px;
+    box-shadow: none;
+}
+.home__stars {
+    flex: none;
+    gap: 8px;
+    height: 38px;
+    padding: 0 16px 0 14px;
+    font-size: 16px;
+}
+.home__star-dot {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: var(--yellow);
+}
+
+/* ───────── next-lesson card ───────── */
+.hero {
+    margin-top: 16px;
+    overflow: hidden;
+    border: 2px solid var(--ink);
+    border-radius: 32px;
+    background: var(--yellow-tint);
+    box-shadow: 0 4px 0 var(--ink);
+}
+.hero__art {
+    position: relative;
+    height: 142px;
+    background-color: var(--sky-tint);
+    background-size: cover;
+    background-position: center;
+}
+.hero__level {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    height: 36px;
+    padding: 0 14px;
+    background: var(--yellow);
+    font-size: 14px;
+    box-shadow: none;
+}
+.hero__body {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 102px;
+    padding: 14px 14px 14px 16px;
+}
+.hero__label {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--muted);
+}
+.hero__lesson {
+    margin: 2px 0 10px;
+    font-size: 16px;
+    font-weight: 700;
+}
+.progress {
+    width: 100%;
+    max-width: 220px;
+    height: 9px;
+    overflow: hidden;
+    border: 1px solid var(--ink);
+    border-radius: 5px;
+    background: var(--cream);
+}
+.progress__fill {
+    height: 100%;
+    border-radius: 5px;
+    background: var(--success);
+}
+.hero__cta {
+    flex: none;
+    height: 52px;
+    padding: 0 12px 0 20px;
+    font-size: 16px;
+}
+
+/* ───────── game mode cards ───────── */
+.modes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 16px;
+    padding-bottom: 24px;
+}
+.mode {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 14px 12px;
+    border: 2px solid var(--ink);
+    border-radius: 24px;
+    color: var(--ink);
+    font-family: var(--font-khmer);
+    box-shadow: 0 4px 0 var(--ink);
+    cursor: pointer;
+}
+.mode:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--ink);
+}
+.mode--sky {
+    background: var(--sky-blue);
+}
+.mode--orange {
+    background: var(--orange);
+}
+.mode--yellow {
+    background: var(--yellow);
+}
+.mode--cream {
+    background: var(--cream);
+}
+.mode__art {
+    display: block;
+    width: 100%;
+    aspect-ratio: 138 / 156.75;
+    border: 2px solid var(--ink);
+    border-radius: 19px;
+    background: var(--sky-tint);
+    object-fit: cover;
+}
+.mode__label {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: center;
+}
+
+/* ───────── bottom tab bar ───────── */
+.tabbar {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+    /* items stay in a 520px row in the middle of a full-width bar */
+    padding: 14px max(20px, calc((100% - 520px) / 2)) 10px;
+    border-top: 2px solid rgba(38, 51, 45, 0.15);
+    background: var(--cream);
+}
+.tabbar__item {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    height: 52px;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 24px;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-khmer);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.tabbar__item--active {
+    flex: none;
+    width: 111px;
+    border-color: var(--ink);
+    background: var(--yellow);
+    box-shadow: 0 3px 0 var(--ink);
+}
+
+.hero__text {
+    flex: 1;
+    min-width: 0;
+}
+
+.mode:hover {
+    filter: brightness(1.04);
+}
+
+/* ───────── Tablet ───────── */
+@media (min-width: 640px) {
+    .home {
+        --content: 760px;
+        background: linear-gradient(var(--sky-blue) 300px, var(--grass) 300px);
+    }
+    .home__top {
+        padding-top: 24px;
+    }
+    .home__avatar {
+        width: 56px;
+        height: 56px;
+    }
+    .home__hello {
+        font-size: 24px;
+    }
+    .hero__art {
+        height: 200px;
+    }
+    .hero__lesson {
+        font-size: 20px;
+    }
+    .hero__cta {
+        height: 58px;
+        font-size: 18px;
+    }
+    .modes {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin-top: 24px;
+    }
+    .mode__label {
+        font-size: 18px;
+    }
+}
+
+/* ───────── Desktop ───────── */
+@media (min-width: 1024px) {
+    .home {
+        --content: 1100px;
+        background: linear-gradient(var(--sky-blue) 340px, var(--grass) 340px);
+    }
+    /* picture on the left, lesson + button on the right */
+    .hero {
+        display: grid;
+        grid-template-columns: 1.3fr 1fr;
+    }
+    .hero__art {
+        height: auto;
+        min-height: 240px;
+        border-right: 2px solid var(--ink);
+    }
+    .hero__body {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 20px;
+        padding: 28px 32px;
+    }
+    .hero__text {
+        width: 100%;
+    }
+    .hero__label {
+        font-size: 16px;
+    }
+    .hero__lesson {
+        font-size: 26px;
+    }
+    .progress {
+        max-width: none;
+        height: 12px;
+    }
+    .modes {
+        gap: 24px;
+        margin-top: 28px;
+    }
+    .tabbar__item {
+        font-size: 14px;
+    }
+}
