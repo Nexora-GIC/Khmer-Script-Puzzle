@@ -1,6 +1,6 @@
 # Handwriting plan
 
-**DRAFT — to be reviewed by the ml owner.** Open points are marked _Open_.
+Open points are marked _Open_.
 
 Write mode: the child draws one piece per slot; the engine turns the strokes into an image and the model says which piece it is.
 Tools and commands: [ml/README.md](../ml/README.md).
