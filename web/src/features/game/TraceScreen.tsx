@@ -104,7 +104,7 @@ export function TraceScreen({
                                         fontSize="17"
                                         fontWeight="700"
                                         fill="#26332D"
-                                        fontFamily="var(--font-khmer)"
+                                        style={{ fontFamily: "var(--font-khmer)" }}
                                     >
                                         {s.label}
                                     </text>

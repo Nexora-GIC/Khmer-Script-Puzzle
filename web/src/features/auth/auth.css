@@ -72,7 +72,9 @@
 }
 .welcome__cta {
     align-self: center;
-    width: 217px;
+    /* grows with its text (never wraps), e.g. with a wider fallback font */
+    min-width: 217px;
+    white-space: nowrap;
     height: 68px;
     margin-top: auto;
     padding: 0 12px 0 30px;
@@ -96,7 +98,7 @@
     justify-content: center;
     border-radius: 32px;
     font-size: 30px;
-    line-height: 1.2;
+    line-height: 1.5;
 }
 .choose__actions {
     display: flex;
@@ -273,7 +275,7 @@
         --tile-scale: 1.4;
     }
     .welcome__cta {
-        width: 260px;
+        min-width: 260px;
         height: 80px;
         font-size: 30px;
     }
