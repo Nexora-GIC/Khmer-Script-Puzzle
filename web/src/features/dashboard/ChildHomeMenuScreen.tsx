@@ -1,10 +1,11 @@
-import { Icon, type IconName } from "../../components/Icon";
+import { Icon } from "../../components/Icon";
+import { TabBar, type HomeTab } from "../../components/TabBar";
 import "../../components/ui.css";
 import "./dashboard.css";
 import { toKhmerDigits } from "./khmerDigits";
 
 export type GameMode = "listen" | "tap" | "trace" | "write";
-export type HomeTab = "home" | "levels" | "progress";
+export type { HomeTab };
 
 interface ChildHomeMenuScreenProps {
     /** Child's name. Leave empty when playing as a guest. */
@@ -49,12 +50,6 @@ const MODES: { mode: GameMode; label: string; tone: string; image: string }[] =
             image: "/images/card-write.png",
         },
     ];
-
-const TABS: { tab: HomeTab; label: string; icon: IconName }[] = [
-    { tab: "home", label: "ទំព័រដើម", icon: "home" },
-    { tab: "levels", label: "កម្រិត", icon: "map" },
-    { tab: "progress", label: "វឌ្ឍនភាព", icon: "trophy" },
-];
 
 export function ChildHomeMenuScreen({
     playerName,
@@ -175,20 +170,7 @@ export function ChildHomeMenuScreen({
             </section>
 
             {/* ── bottom navigation ── */}
-            <nav className="tabbar" aria-label="ម៉ឺនុយ">
-                {TABS.map((t) => (
-                    <button
-                        key={t.tab}
-                        type="button"
-                        className={`tabbar__item${t.tab === activeTab ? " tabbar__item--active" : ""}`}
-                        aria-current={t.tab === activeTab ? "page" : undefined}
-                        onClick={() => onChangeTab?.(t.tab)}
-                    >
-                        <Icon name={t.icon} size={20} />
-                        <span>{t.label}</span>
-                    </button>
-                ))}
-            </nav>
+            <TabBar active={activeTab} onChange={onChangeTab} />
         </main>
     );
 }
