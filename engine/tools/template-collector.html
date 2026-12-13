@@ -1,0 +1,208 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXORA - Template Collector</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: auto;
+        }
+
+        .drawing-area {
+            position: relative;
+            background: white;
+            border: 2px solid #94a3b8;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        #guide {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: "Khmer OS", "Noto Sans Khmer", sans-serif;
+            font-size: 180px;
+            color: #e2e8f0;
+            pointer-events: none;
+        }
+
+        canvas {
+            position: relative;
+            display: block;
+            width: 100%;
+            touch-action: none;
+        }
+
+        button, select {
+            padding: 10px 20px;
+            margin: 10px 4px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .save {
+            background: #166534;
+            color: white;
+            border: none;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <h1>NEXORA</h1>
+    <h3>Khmer Stroke Template Collector</h3>
+
+    <label>Select letter:</label>
+
+    <select id="letter">
+        <option value="ក">ក</option>
+        <option value="ខ">ខ</option>
+        <option value="គ">គ</option>
+        <option value="ឃ">ឃ</option>
+        <option value="ង">ង</option>
+    </select>
+
+    <div class="drawing-area">
+        <div id="guide">ក</div>
+        <canvas id="canvas" width="500" height="400"></canvas>
+    </div>
+
+    <p id="status">Points: 0 | Strokes: 0</p>
+
+    <button onclick="clearCanvas()">Clear</button>
+    <button class="save" onclick="exportJSON()">Save JSON</button>
+</div>
+
+<script>
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    const letter = document.getElementById("letter");
+
+    let points = [];
+    let strokeId = 0;
+    let activePointer = null;
+
+    ctx.lineWidth = 5;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "#2563eb";
+
+    function updateStatus() {
+        document.getElementById("status").textContent =
+            `Points: ${points.length} | Strokes: ${strokeId}`;
+    }
+
+    function getPoint(event) {
+        const rect = canvas.getBoundingClientRect();
+
+        return {
+            x: (event.clientX - rect.left) * canvas.width / rect.width,
+            y: (event.clientY - rect.top) * canvas.height / rect.height,
+            strokeId: strokeId
+        };
+    }
+
+    canvas.addEventListener("pointerdown", event => {
+        if (activePointer !== null) return;
+
+        activePointer = event.pointerId;
+        strokeId++;
+
+        canvas.setPointerCapture(event.pointerId);
+
+        const point = getPoint(event);
+        points.push(point);
+
+        ctx.beginPath();
+        ctx.moveTo(point.x, point.y);
+
+        updateStatus();
+    });
+
+    canvas.addEventListener("pointermove", event => {
+        if (activePointer !== event.pointerId) return;
+
+        const point = getPoint(event);
+        points.push(point);
+
+        ctx.lineTo(point.x, point.y);
+        ctx.stroke();
+
+        updateStatus();
+    });
+
+    function stopDrawing(event) {
+        if (activePointer === event.pointerId) {
+            activePointer = null;
+        }
+    }
+
+    canvas.addEventListener("pointerup", stopDrawing);
+    canvas.addEventListener("pointercancel", stopDrawing);
+    canvas.addEventListener("lostpointercapture", stopDrawing);
+
+    function clearCanvas() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        points = [];
+        strokeId = 0;
+        activePointer = null;
+
+        updateStatus();
+    }
+
+    letter.addEventListener("change", () => {
+        document.getElementById("guide").textContent = letter.value;
+        clearCanvas();
+    });
+
+    function exportJSON() {
+        const valid = points.some((p, i) =>
+            i > 0 &&
+            p.strokeId === points[i - 1].strokeId &&
+            (p.x !== points[i - 1].x ||
+             p.y !== points[i - 1].y)
+        );
+
+        if (!valid) {
+            alert("Please draw a letter first.");
+            return;
+        }
+
+        const template = {
+            label: letter.value,
+            points: points
+        };
+
+        const blob = new Blob(
+            [JSON.stringify(template, null, 2)],
+            { type: "application/json" }
+        );
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = `${letter.value}_${Date.now()}.json`;
+        link.click();
+
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+</script>
+</body>
+</html>
