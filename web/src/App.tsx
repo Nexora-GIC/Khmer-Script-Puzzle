@@ -1,5 +1,4 @@
-import { APP_NAME } from './config';
-
+import { ScreensDemo } from "./routes/ScreensDemo";
 export function App() {
-  return <h1>{APP_NAME}</h1>;
+    return <ScreensDemo />;
 }

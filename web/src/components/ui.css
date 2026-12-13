@@ -1,0 +1,152 @@
+/* Shared building blocks for all screens.
+   Designed at 390px (phone) and scaled up at 640px (tablet) and 1024px (desktop).
+   Breakpoints: 640px / 1024px. */
+
+/* .screen fills the whole window. The background spans edge to edge;
+   the content is centred and limited to --content wide. */
+.screen {
+    --content: 480px;
+    --gutter: 20px;
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 100dvh;
+    padding-inline: max(var(--gutter), calc((100% - var(--content)) / 2));
+    overflow: hidden;
+    background: var(--sky-blue);
+    color: var(--ink);
+    font-family: var(--font-khmer);
+}
+
+/* Full-screen background picture, two versions:
+     --bg       tall picture (892 x 1600) for phones / tablets held upright
+     --bg-wide  wide picture (1600 x 892) for laptops / desktops
+   style={{ "--bg": "url(/images/a.png)", "--bg-wide": "url(/images/a-wide.png)" }}
+   Without --bg-wide the tall picture is used everywhere. */
+.screen__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: var(--bg);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+/* Screen wider than tall: switch to the wide picture. */
+@media (min-aspect-ratio: 1 / 1) {
+    .screen__bg {
+        background-image: var(--bg-wide, var(--bg));
+        /* keep the animals at the bottom in view */
+        background-position: center 75%;
+    }
+}
+
+/* Round icon button (back, sound, settings) */
+.icon-btn {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: var(--cream);
+    color: var(--ink);
+    box-shadow: 0 3px 0 var(--ink);
+    cursor: pointer;
+}
+.icon-btn:hover {
+    background: var(--yellow-tint);
+}
+.icon-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--ink);
+}
+
+/* Pill button */
+.btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    color: var(--ink);
+    font-family: var(--font-khmer);
+    font-weight: 700;
+    line-height: 1.2;
+    box-shadow: 0 4px 0 var(--ink);
+    cursor: pointer;
+}
+.btn:hover:not(:disabled) {
+    filter: brightness(1.04);
+}
+.btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--ink);
+}
+.btn--primary {
+    background: var(--yellow);
+}
+.btn--secondary {
+    background: var(--cream);
+}
+.btn:disabled {
+    background: var(--surface);
+    border-style: dashed;
+    color: var(--muted);
+    box-shadow: none;
+    cursor: not-allowed;
+}
+
+/* Small coloured circle inside a button (icon holder) */
+.btn__dot {
+    display: grid;
+    place-items: center;
+    flex: none;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+}
+.btn__dot--orange {
+    background: var(--orange);
+}
+.btn__dot--sky {
+    background: var(--sky-blue);
+}
+.btn__dot--cream {
+    background: var(--cream);
+}
+
+/* Cream label pill with outline */
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    background: var(--cream);
+    box-shadow: 0 3px 0 var(--ink);
+    font-weight: 700;
+}
+
+@media (min-width: 640px) {
+    .screen {
+        --gutter: 32px;
+    }
+    .icon-btn {
+        width: 56px;
+        height: 56px;
+    }
+}
+
+.credit {
+    margin: 0;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    opacity: 0.75;
+}

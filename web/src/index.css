@@ -1,11 +1,29 @@
-/* Drop the Khmer font file into public/fonts/ (e.g. Noto Sans Khmer, OFL licence). */
-@font-face {
-  font-family: 'Khmer UI';
-  src: url('/fonts/NotoSansKhmer.woff2') format('woff2');
-  font-display: swap;
-}
+@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+Khmer:wght@500;700&display=swap");
 
+:root {
+    --sky-blue: #b9e5ef;
+    --sky-tint: #d4f7ff;
+    --grass: #b2d99c;
+    --yellow: #ffda73;
+    --yellow-tint: #ffefcd;
+    --orange: #f5a35e;
+    --orange-tint: #ffede3;
+    --cream: #fff9ef;
+    --surface: #f6f0e6;
+    --ink: #26332d;
+    --muted: #54615a;
+    --success: #58c78b;
+    --coral: #ff7777;
+    --error-tint: #ffdad8;
+    --font-khmer: "Noto Sans Khmer", system-ui, sans-serif;
+    --font-display: "Fredoka", system-ui, sans-serif;
+}
+* {
+    box-sizing: border-box;
+}
 body {
-  margin: 0;
-  font-family: 'Khmer UI', 'Noto Sans Khmer', system-ui, sans-serif;
+    margin: 0;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: var(--font-khmer);
 }

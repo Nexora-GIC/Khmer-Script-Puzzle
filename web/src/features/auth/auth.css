@@ -1,0 +1,301 @@
+/* ───────── Welcome ───────── */
+.welcome {
+    --content: 720px;
+    padding-block: 24px 20px;
+}
+.welcome__top {
+    display: flex;
+    justify-content: flex-end;
+}
+.welcome__tag {
+    align-self: center;
+    margin: 16px 0 0;
+    padding: 9px 30px;
+    font-size: clamp(15px, 2.2vw, 20px);
+    text-align: center;
+}
+
+/* Title + floating letters. Tiles are placed in % of this box,
+   so they keep their spots around the title at any screen size. */
+.welcome__stage {
+    position: relative;
+    width: 100%;
+    max-width: 640px;
+    aspect-ratio: 2 / 1;
+    margin: clamp(16px, 4vh, 48px) auto 0;
+    --tile-scale: 1;
+}
+.welcome__title {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0;
+    white-space: nowrap;
+    font-family: var(--font-display);
+    font-size: clamp(46px, 9vw, 96px);
+    font-weight: 700;
+    letter-spacing: 1px;
+    line-height: 1;
+    color: var(--yellow);
+    text-shadow:
+        3px 3px 0 var(--ink),
+        -1.5px -1.5px 0 var(--ink),
+        1.5px -1.5px 0 var(--ink),
+        -1.5px 1.5px 0 var(--ink),
+        1.5px 1.5px 0 var(--ink);
+}
+.welcome__tile {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: calc(var(--size) * var(--tile-scale));
+    height: calc(var(--size) * var(--tile-scale));
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    box-shadow: 0 3px 0 var(--ink);
+    font-size: calc(22px * var(--tile-scale));
+    font-weight: 700;
+    pointer-events: none;
+}
+.welcome__tile--orange {
+    background: var(--orange);
+}
+.welcome__tile--yellow {
+    background: var(--yellow);
+}
+.welcome__tile--cream {
+    background: var(--cream);
+}
+.welcome__tile--green {
+    background: var(--grass);
+}
+.welcome__cta {
+    align-self: center;
+    width: 217px;
+    height: 68px;
+    margin-top: auto;
+    padding: 0 12px 0 30px;
+    font-size: 26px;
+}
+.welcome__credit {
+    margin-top: 16px;
+}
+
+/* ───────── Choose how to play ───────── */
+.choose {
+    --content: 480px;
+    padding-block: 24px 20px;
+}
+.choose__title {
+    align-self: center;
+    margin: 8px 0 0;
+    padding: 0 28px;
+    min-width: 212px;
+    height: 76px;
+    justify-content: center;
+    border-radius: 32px;
+    font-size: 30px;
+    line-height: 1.2;
+}
+.choose__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: auto 10px 0;
+}
+.choose__guest {
+    height: 72px;
+    padding: 0 16px 0 22px;
+    font-size: 24px;
+}
+.choose__login {
+    height: 64px;
+    padding: 0 22px;
+    font-size: 20px;
+}
+.choose__label {
+    flex: 1;
+    text-align: center;
+}
+.choose__credit {
+    margin-top: 28px;
+}
+
+/* ───────── Login ───────── */
+.login {
+    --content: 480px;
+    padding-block: 24px;
+    /* sky on top, grass from 80% down (y = 708 of 884 in the design) */
+    background: linear-gradient(var(--sky-blue) 80%, var(--grass) 80%);
+}
+.login__top {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+}
+.login__title {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    font-size: 28px;
+    font-weight: 700;
+    pointer-events: none;
+}
+.login__banner {
+    height: 160px;
+    margin-top: clamp(24px, 6vh, 81px);
+    border: 2px solid var(--ink);
+    border-radius: 32px;
+    background-color: var(--sky-tint);
+    background-size: cover;
+    background-position: center;
+    box-shadow: 0 4px 0 var(--ink);
+}
+.login__card {
+    display: flex;
+    flex-direction: column;
+    margin-top: clamp(24px, 6vh, 80px);
+    /* keeps a gap above the hint when the page is short */
+    margin-bottom: 24px;
+    padding: 24px 22px 22px;
+    border: 2px solid var(--ink);
+    border-radius: 32px;
+    background: var(--cream);
+    box-shadow: 0 4px 0 var(--ink);
+}
+
+.field {
+    display: block;
+}
+.field + .field {
+    margin-top: 16px;
+}
+.field__label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 16px;
+    font-weight: 700;
+}
+.field__box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 50px;
+    padding: 0 14px;
+    border: 2px solid var(--ink);
+    border-radius: 23px;
+    background: var(--surface);
+    color: var(--muted);
+}
+.field__box:focus-within {
+    border-color: var(--ink);
+    background: var(--cream);
+    box-shadow: 0 0 0 3px var(--sky-blue);
+}
+.field__box--error {
+    background: var(--error-tint);
+    border-color: var(--coral);
+}
+.field__box input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-khmer);
+    font-size: 16px;
+    font-weight: 500;
+}
+.field__box input::placeholder {
+    color: var(--muted);
+}
+.field__toggle {
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+}
+.login__error {
+    margin: 12px 0 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--coral);
+}
+.login__submit {
+    justify-content: center;
+    height: 62px;
+    margin-top: 21px;
+    font-size: 22px;
+}
+.login__hint {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: auto;
+    padding: 18px;
+    border: 2px solid var(--ink);
+    border-radius: 24px;
+    background: var(--sky-tint);
+}
+.login__hint p {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+.login__hint-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 38px;
+    height: 38px;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: var(--yellow);
+}
+
+/* ───────── Tablet and up ───────── */
+@media (min-width: 640px) {
+    .welcome,
+    .choose,
+    .login {
+        padding-block: 32px 28px;
+    }
+    .welcome__stage {
+        --tile-scale: 1.4;
+    }
+    .welcome__cta {
+        width: 260px;
+        height: 80px;
+        font-size: 30px;
+    }
+    .choose__title {
+        height: 88px;
+        font-size: 36px;
+    }
+    .choose__actions {
+        margin-top: auto;
+        margin-bottom: auto;
+    }
+    .login {
+        --content: 520px;
+    }
+}
+
+@media (min-width: 1024px) {
+    .welcome__stage {
+        --tile-scale: 1.7;
+    }
+    .welcome__credit,
+    .choose__credit {
+        font-size: 14px;
+    }
+}
