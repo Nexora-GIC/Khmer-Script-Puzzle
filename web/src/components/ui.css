@@ -14,7 +14,8 @@
     width: 100%;
     min-height: 100dvh;
     padding-inline: max(var(--gutter), calc((100% - var(--content)) / 2));
-    overflow: hidden;
+    /* clip, not hidden: hidden would stop the sticky tab bar from sticking */
+    overflow: clip;
     background: var(--sky-blue);
     color: var(--ink);
     font-family: var(--font-khmer);
@@ -33,6 +34,11 @@
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
+}
+
+/* Stays still while the page scrolls (e.g. the level map). */
+.screen__bg--fixed {
+    position: fixed;
 }
 
 /* Screen wider than tall: switch to the wide picture. */
