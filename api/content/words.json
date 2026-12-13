@@ -47,6 +47,77 @@
       ],
       "picture": "elephant.png",
       "audio": "elephant.mp3"
+    },
+    {
+      "id": "cow",
+      "text": "គោ",
+      "level": 1,
+      "slots": [
+        { "kind": "consonant", "piece": "គ" },
+        { "kind": "vowel", "piece": "ោ" }
+      ],
+      "picture": "cow.png",
+      "audio": "cow.mp3"
+    },
+    {
+      "id": "duck",
+      "text": "ទា",
+      "level": 1,
+      "slots": [
+        { "kind": "consonant", "piece": "ទ" },
+        { "kind": "vowel", "piece": "ា" }
+      ],
+      "picture": "duck.png",
+      "audio": "duck.mp3"
+    },
+    {
+      "id": "cat",
+      "text": "ឆ្មា",
+      "level": 2,
+      "slots": [
+        { "kind": "consonant", "piece": "ឆ" },
+        { "kind": "subscript", "piece": "្ម" },
+        { "kind": "vowel", "piece": "ា" }
+      ],
+      "picture": "cat.png",
+      "audio": "cat.mp3"
+    },
+    {
+      "id": "dog",
+      "text": "ឆ្កែ",
+      "level": 2,
+      "slots": [
+        { "kind": "consonant", "piece": "ឆ" },
+        { "kind": "subscript", "piece": "្ក" },
+        { "kind": "vowel", "piece": "ែ" }
+      ],
+      "picture": "dog.png",
+      "audio": "dog.mp3"
+    },
+    {
+      "id": "flower",
+      "text": "ផ្កា",
+      "level": 2,
+      "slots": [
+        { "kind": "consonant", "piece": "ផ" },
+        { "kind": "subscript", "piece": "្ក" },
+        { "kind": "vowel", "piece": "ា" }
+      ],
+      "picture": "flower.png",
+      "audio": "flower.mp3"
+    },
+    {
+      "id": "eye",
+      "text": "ភ្នែក",
+      "level": 2,
+      "slots": [
+        { "kind": "consonant", "piece": "ភ" },
+        { "kind": "subscript", "piece": "្ន" },
+        { "kind": "vowel", "piece": "ែ" },
+        { "kind": "consonant", "piece": "ក" }
+      ],
+      "picture": "eye.png",
+      "audio": "eye.mp3"
     }
   ]
 }

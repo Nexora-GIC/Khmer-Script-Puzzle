@@ -1,10 +1,5 @@
-# Wireframes
+# Wireframes and UI design
 
-Due 2026-12-02
+Figma file: [ITPM_Khmer-Script-Puzzle](https://www.figma.com/design/YBjBGmKW8PFf45EMLu5z8E/ITPM_Khmer-Script-Puzzle?node-id=0-1&t=UV5hMwoLVGZm7XSt-1)
 
-- Game screens: Match, Tap, Trace, Write
-- Login, teacher dashboard, parent report
-
-Figma file: (add link)
-
-_Put exported images or Figma links here._
+26 boards in six sections: design system (colours, Khmer font, button sizes), child game (phone), tablet and desktop layouts, gameplay components and states, teacher portal, parent portal and internal tools.

@@ -3,7 +3,7 @@
 Game content. `words.json` is the source of truth for the words; the engine loads it at start-up,
 the api serves `pictures/` and `audio/`, ml reads the pieces from it.
 
-The 4 words in `words.json` now (hand, fish, water, elephant) are **test words** — replace them with the real curriculum.
+10 words now (Sprint 1): hand, fish, water, elephant, cow, duck, cat, dog, flower, eye. Pictures and audio are still to make.
 
 ## words.json
 
