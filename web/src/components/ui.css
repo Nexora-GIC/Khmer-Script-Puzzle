@@ -84,7 +84,8 @@
     color: var(--ink);
     font-family: var(--font-khmer);
     font-weight: 700;
-    line-height: 1.2;
+    /* Khmer stacks vowels above and subscripts below: keep room if it wraps */
+    line-height: 1.5;
     box-shadow: 0 4px 0 var(--ink);
     cursor: pointer;
 }
