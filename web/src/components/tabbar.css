@@ -1,0 +1,93 @@
+/* Bottom navigation (TabBar.tsx), used by Home, Levels and Progress. */
+
+/* ───────── default: full-width bar stuck to the bottom ───────── */
+.tabbar {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+    /* the bar spans the whole width; its buttons stay in a 520px row in the middle */
+    padding: 14px max(20px, calc((100% - 520px) / 2)) 10px;
+    border-top: 2px solid rgba(38, 51, 45, 0.15);
+    background: var(--cream);
+}
+.tabbar__item {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    height: 52px;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 24px;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-khmer);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.tabbar__item--active {
+    flex: none;
+    width: 111px;
+    border-color: var(--ink);
+    background: var(--yellow);
+    box-shadow: 0 3px 0 var(--ink);
+}
+
+/* ───────── floating: rounded card with pill buttons (progress screen) ───────── */
+.tabbar--floating {
+    bottom: 14px;
+    gap: 8px;
+    padding: 10px;
+    border: 2px solid var(--ink);
+    border-radius: 28px;
+    box-shadow: 0 4px 0 var(--ink);
+}
+.tabbar--floating .tabbar__item {
+    height: 56px;
+    border-color: var(--ink);
+    background: var(--surface);
+}
+.tabbar--floating .tabbar__item--active {
+    flex: 1.25;
+    width: auto;
+    background: var(--yellow);
+    box-shadow: 0 3px 0 var(--ink);
+}
+
+/* ───────── tablet and up ───────── */
+@media (min-width: 768px) {
+    .tabbar {
+        justify-content: center;
+        gap: 16px;
+        padding-block: 12px;
+    }
+    .tabbar__item,
+    .tabbar__item--active {
+        flex: none;
+        width: 150px;
+        flex-direction: row;
+        gap: 8px;
+        font-size: 14px;
+    }
+    .tabbar--floating {
+        justify-content: space-between;
+        gap: 10px;
+        padding-block: 10px;
+    }
+    .tabbar--floating .tabbar__item {
+        flex: 1;
+        width: auto;
+        flex-direction: column;
+        font-size: 13px;
+    }
+    .tabbar--floating .tabbar__item--active {
+        flex: 1.25;
+    }
+}

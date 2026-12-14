@@ -1,0 +1,223 @@
+/* Level map (LevelSelectionScreen.tsx).
+   The scene picture fills the screen and stays still; the road with the
+   levels scrolls over it. Works for any number of levels. */
+
+.levels {
+    padding-inline: 0;
+    background: var(--sky-blue);
+}
+
+/* ───────── top bar (stays at the top while scrolling) ───────── */
+.levels__top {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: min(100% - 2 * var(--gutter), 560px);
+    margin-inline: auto;
+    padding: 16px 0 8px;
+}
+/* soft sky fade behind the bar, full screen width, so levels scrolling
+   up disappear behind it instead of showing between the buttons */
+.levels__top::before {
+    content: "";
+    position: absolute;
+    inset: 0 calc(50% - 50vw) -24px;
+    z-index: -1;
+    background: linear-gradient(
+        rgba(185, 229, 239, 0.95) 65%,
+        rgba(185, 229, 239, 0)
+    );
+    pointer-events: none;
+}
+.levels__title {
+    height: 50px;
+    margin: 0;
+    padding: 0 22px;
+    font-size: 20px;
+    white-space: nowrap;
+}
+.levels__stars {
+    gap: 8px;
+    height: 40px;
+    padding: 0 14px;
+    font-size: 16px;
+}
+.levels__star-dot {
+    display: grid;
+    place-items: center;
+    width: 19px;
+    height: 19px;
+    border: 1px solid var(--ink);
+    border-radius: 50%;
+    background: var(--yellow);
+}
+
+/* ───────── the map: road + level circles ───────── */
+.levels__map {
+    position: relative;
+    width: min(100% - 2 * var(--gutter), 520px);
+    margin-inline: auto;
+}
+.levels__road {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+/* the three layers keep their width at any screen size */
+.levels__road path {
+    vector-effect: non-scaling-stroke;
+}
+.levels__road-edge {
+    stroke: var(--ink);
+    stroke-width: 38px;
+}
+.levels__road-sand {
+    stroke: #f6dfa6;
+    stroke-width: 32px;
+}
+.levels__road-dash {
+    stroke: var(--cream);
+    stroke-width: 3px;
+    stroke-dasharray: 2 14;
+}
+
+/* ───────── level circles ───────── */
+.node {
+    position: absolute;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    padding: 0;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    color: var(--ink);
+    font-family: var(--font-khmer);
+    box-shadow: 0 3px 0 var(--ink);
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+}
+.node:active:not(:disabled) {
+    transform: translate(-50%, calc(-50% + 2px));
+    box-shadow: 0 1px 0 var(--ink);
+}
+.node__num {
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.node--done {
+    background: var(--success);
+}
+.node--locked {
+    width: 62px;
+    height: 62px;
+    background: var(--surface);
+    color: var(--muted);
+    cursor: not-allowed;
+}
+.node--current {
+    width: 78px;
+    height: 78px;
+    background: var(--yellow);
+    box-shadow:
+        0 3px 0 var(--ink),
+        0 0 0 6px rgba(255, 249, 239, 0.7);
+}
+.node--current .node__num {
+    font-size: 36px;
+}
+
+/* small things attached to a circle */
+.node__lock {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: var(--cream);
+    color: var(--ink);
+}
+.node__go {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-top: -19px;
+    transform: translateX(-50%);
+    padding: 5px 14px;
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    background: var(--orange);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+    white-space: nowrap;
+}
+.node__stars {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    display: flex;
+    gap: 1px;
+    margin-top: -9px;
+    transform: translateX(-50%);
+    padding: 2px 7px;
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    background: var(--cream);
+    line-height: 0;
+}
+.node__stars span {
+    color: rgba(38, 51, 45, 0.2);
+}
+.node__stars span.on {
+    color: var(--orange);
+}
+
+/* ───────── tablet / desktop: everything a bit bigger ───────── */
+@media (min-width: 768px) {
+    .levels__top {
+        padding-top: 24px;
+    }
+    .levels__title {
+        height: 58px;
+        font-size: 24px;
+    }
+    .levels__stars {
+        height: 46px;
+        font-size: 18px;
+    }
+    .node {
+        width: 76px;
+        height: 76px;
+    }
+    .node--locked {
+        width: 72px;
+        height: 72px;
+    }
+    .node--current {
+        width: 94px;
+        height: 94px;
+    }
+    .node__num {
+        font-size: 34px;
+    }
+    .node--current .node__num {
+        font-size: 42px;
+    }
+}

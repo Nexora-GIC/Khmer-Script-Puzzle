@@ -17,7 +17,19 @@ export type IconName =
     | "flag"
     | "home"
     | "map"
-    | "trophy";
+    | "trophy"
+    | "homeLine"
+    | "list"
+    | "starLine"
+    | "check"
+    | "checkCircle"
+    | "music"
+    | "mic"
+    | "logIn"
+    | "refresh"
+    | "undo"
+    | "eraser"
+    | "pencil";
 
 const PATHS: Record<IconName, ReactNode> = {
     back: <path d="M19 12H5M12 19l-7-7 7-7" />,
@@ -100,6 +112,67 @@ const PATHS: Record<IconName, ReactNode> = {
         <>
             <path d="M8 4h8v6a4 4 0 0 1-8 0V4z" />
             <path d="M8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 14v4M8 21h8M9 18h6" />
+        </>
+    ),
+    homeLine: (
+        <>
+            <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1v-9.5z" />
+        </>
+    ),
+    list: <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />,
+    starLine: (
+        <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3z" />
+    ),
+    check: <path d="M20 6 9 17l-5-5" />,
+    checkCircle: (
+        <>
+            <circle cx="12" cy="12" r="10" />
+            <path d="m8 12 3 3 5-6" />
+        </>
+    ),
+    music: (
+        <>
+            <path d="M9 18V5l12-2v13" />
+            <circle cx="6" cy="18" r="3" />
+            <circle cx="18" cy="16" r="3" />
+        </>
+    ),
+    mic: (
+        <>
+            <rect x="9" y="2" width="6" height="12" rx="3" />
+            <path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4M8 22h8" />
+        </>
+    ),
+    logIn: (
+        <>
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+            <path d="M10 17l5-5-5-5M15 12H3" />
+        </>
+    ),
+    refresh: (
+        <>
+            <path d="M3 12a9 9 0 0 1 15.5-6.3L21 8" />
+            <path d="M21 3v5h-5" />
+            <path d="M21 12a9 9 0 0 1-15.5 6.3L3 16" />
+            <path d="M3 21v-5h5" />
+        </>
+    ),
+    undo: (
+        <>
+            <path d="M9 14 4 9l5-5" />
+            <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+        </>
+    ),
+    eraser: (
+        <>
+            <path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l10-10a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L11 21z" />
+            <path d="M22 21H7M5 11l9 9" />
+        </>
+    ),
+    pencil: (
+        <>
+            <path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z" />
+            <path d="m15 5 4 4" />
         </>
     ),
 };
