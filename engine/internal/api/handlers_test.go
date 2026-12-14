@@ -132,7 +132,7 @@ func TestJudgeBadRequests(t *testing.T) {
 		want int
 	}{
 		"no attemptId":       {func(r *contract.JudgeRequest) { r.AttemptId = "" }, 400},
-		"unknown word":       {func(r *contract.JudgeRequest) { r.Question.WordId = "dog" }, 400},
+		"unknown word":       {func(r *contract.JudgeRequest) { r.Question.WordId = "no-such-word" }, 400},
 		"slot out of range":  {func(r *contract.JudgeRequest) { r.Question.BlankSlots = []int{9} }, 400},
 		"slot not answered":  {func(r *contract.JudgeRequest) { r.Answer.Slots = nil }, 400},
 		"piece not a choice": {func(r *contract.JudgeRequest) { r.Answer.Slots[0].Piece = "្ក" }, 400},

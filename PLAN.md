@@ -52,12 +52,12 @@ Planning
 - [x] Draft user stories with acceptance criteria for child, teacher and parent, from the project brief (the client confirms and orders them) · 2026-11-30 to 2026-12-02
 
 User experience
-- [ ] Wireframes in Figma: game screens (Match, Tap, Trace, Write), phone first · 2026-12-02 to 2026-12-05
-- [ ] Wireframes in Figma: login, teacher dashboard, parent report · 2026-12-02 to 2026-12-05
-- [ ] UI style guide in Figma: colours, Khmer font, button sizes for children's fingers · 2026-12-03 to 2026-12-05
-- [ ] UI design in Figma: Tap, Match and login screens (phone) · 2026-12-04 to 2026-12-08
+- [x] Wireframes in Figma: game screens (Match, Tap, Trace, Write), phone first · 2026-12-02 to 2026-12-05
+- [x] Wireframes in Figma: login, teacher dashboard, parent report · 2026-12-02 to 2026-12-05
+- [x] UI style guide in Figma: colours, Khmer font, button sizes for children's fingers · 2026-12-03 to 2026-12-05
+- [x] UI design in Figma: Tap, Match and login screens (phone) · 2026-12-04 to 2026-12-08
 - [x] Game flow: how a child moves through words, modes, stars and levels · 2026-12-02 to 2026-12-05
-- [ ] First 10 curriculum words chosen (word, letter pieces, picture idea) · 2026-12-03 to 2026-12-05
+- [x] First 10 curriculum words chosen (word, letter pieces, picture idea) · 2026-12-03 to 2026-12-05
 
 System
 - [x] System architecture diagram · 2026-12-02 to 2026-12-03
@@ -66,7 +66,7 @@ System
 - [x] Word format (`words.json`: word, pieces, picture, audio, level) · 2026-12-02 to 2026-12-04
 - [x] Engine API contract (`engine.yaml`): child state, judge request and response, stroke format · 2026-12-03 to 2026-12-05
 - [x] API contract for the web: login, words, sessions, attempts · 2026-12-03 to 2026-12-05
-- [ ] Handwriting plan: list of letter pieces, which Hugging Face models to test, how we collect samples · 2026-12-02 to 2026-12-05
+- [x] Handwriting plan: list of letter pieces, which Hugging Face models to test, how we collect samples · 2026-12-02 to 2026-12-05
 
 First code
 - [x] Docker setup: the whole system starts with one command on every member's laptop · 2026-11-30 to 2026-12-07
@@ -74,8 +74,8 @@ First code
 - [x] First database tables and migration (users, classes, children) · 2026-12-06 to 2026-12-07
 - [x] Engine loads the words and judges a Tap answer (first version, with tests) · 2026-12-06 to 2026-12-07
 - [x] Images of every letter piece made from Khmer fonts · 2026-12-06 to 2026-12-07
-- [ ] Game screen layout with sample data: picture, audio button, piece slots · 2026-12-06 to 2026-12-07
-- [ ] Login screen layout · 2026-12-06 to 2026-12-07
+- [x] Game screen layout with sample data: picture, audio button, piece slots · 2026-12-06 to 2026-12-07
+- [x] Login screen layout · 2026-12-06 to 2026-12-07
 
 - [ ] Design review with the whole team · 2026-12-07
 - [ ] Sprint 1 review and retrospective · 2026-12-07
@@ -102,7 +102,7 @@ Goal: a child can play Tap and Match on a phone, every answer is checked by the 
 - [x] Learner model: mastery per letter piece (BKT) and confused pieces · 2026-12-15 to 2026-12-21
 - [ ] Test server online (team and client can play from a phone) · 2026-12-17 to 2026-12-19
 - [ ] Test Hugging Face handwriting models as they are on single letter pieces; pick the best one · 2026-12-08 to 2026-12-15
-- [ ] Simple stroke matcher ($P) as a backup recognizer · 2026-12-15 to 2026-12-21
+- [x] Simple stroke matcher ($P) as a backup recognizer · 2026-12-15 to 2026-12-21
 - [ ] Sprint 2 review (demo) and retrospective · 2026-12-21
 - [ ] **Milestone: first working version (Match and Tap, answers saved, online)** · 2026-12-21
 

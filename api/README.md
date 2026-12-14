@@ -29,6 +29,15 @@ Sample teacher, class and children (dev only, safe to rerun, prints the child id
 Forgotten password (no email reset): `docker compose exec api npm run reset-password -- <email>`
 prints a new one (`reset-password:prod` on the server).
 
+## Tests
+End-to-end (`test/*.e2e-spec.ts`): real app + Postgres, a fake engine. They create and use the
+`app_test` database (never `app`). CI runs them on every pull request.
+```
+docker compose up -d db
+cd api && npm test
+```
+Inside the container: `docker compose exec -e TEST_DATABASE_URL=postgresql://app:app@db:5432/app_test api npm test`.
+
 ## Login
 - httpOnly cookie `session` = random token; `login_sessions` stores its hash (30 days).
   Teacher: email + password. Parent: the child's parent code (sees that child only).

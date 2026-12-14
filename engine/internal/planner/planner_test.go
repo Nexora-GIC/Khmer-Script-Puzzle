@@ -18,6 +18,22 @@ func load(t *testing.T) *content.Content {
 	return c
 }
 
+// fixture: a fixed word list, so these tests don't change when the curriculum grows.
+// Level 1 = hand, fish, water; level 2 = elephant.
+func fixture(t *testing.T) *content.Content {
+	t.Helper()
+	c, err := content.Parse([]byte(`{"words": [
+		{"id": "hand", "text": "ដៃ", "level": 1, "slots": [{"kind": "consonant", "piece": "ដ"}, {"kind": "vowel", "piece": "ៃ"}], "picture": "hand.png", "audio": "hand.mp3"},
+		{"id": "fish", "text": "ត្រី", "level": 1, "slots": [{"kind": "consonant", "piece": "ត"}, {"kind": "subscript", "piece": "្រ"}, {"kind": "vowel", "piece": "ី"}], "picture": "fish.png", "audio": "fish.mp3"},
+		{"id": "water", "text": "ទឹក", "level": 1, "slots": [{"kind": "consonant", "piece": "ទ"}, {"kind": "vowel", "piece": "ឹ"}, {"kind": "consonant", "piece": "ក"}], "picture": "water.png", "audio": "water.mp3"},
+		{"id": "elephant", "text": "ដំរី", "level": 2, "slots": [{"kind": "consonant", "piece": "ដ"}, {"kind": "sign", "piece": "ំ"}, {"kind": "consonant", "piece": "រ"}, {"kind": "vowel", "piece": "ី"}], "picture": "elephant.png", "audio": "elephant.mp3"}
+	]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return c
+}
+
 func child() contract.ChildState {
 	return contract.ChildState{Level: 1, Pieces: map[string]contract.PieceState{}, Confusions: map[string]map[string]int{}}
 }
@@ -64,7 +80,7 @@ func TestSameSeedSameQuestion(t *testing.T) {
 }
 
 func TestAvoidsRecentWords(t *testing.T) {
-	c := load(t)
+	c := fixture(t)
 	st := child()
 	st.RecentWords = []string{"hand", "water"} // level 1 = hand, fish, water
 	for i := range 50 {
@@ -79,7 +95,7 @@ func TestAvoidsRecentWords(t *testing.T) {
 }
 
 func TestBlanksWeakestPiece(t *testing.T) {
-	c := load(t)
+	c := fixture(t)
 	st := child()
 	st.RecentWords = []string{"hand", "water"} // force fish = ត ្រ ី
 	st.Pieces["ត"] = contract.PieceState{Seen: 5, Correct: 5}
@@ -91,7 +107,7 @@ func TestBlanksWeakestPiece(t *testing.T) {
 }
 
 func TestConfusedPieceIsDecoy(t *testing.T) {
-	c := load(t)
+	c := fixture(t)
 	st := child()
 	st.RecentWords = []string{"hand", "water"}
 	st.Pieces["ត"] = contract.PieceState{Seen: 5, Correct: 5}
