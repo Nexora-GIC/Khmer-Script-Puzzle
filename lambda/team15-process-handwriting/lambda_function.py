@@ -1,7 +1,9 @@
 """Validate and route NEXORA handwriting samples uploaded to S3.
 
-Expected JSON is the value of the API's `slots[].strokes` field:
-[[[x, y, ms], ...], ...]. Coordinates follow engine/api/engine.yaml: x/y are 0..1.
+Expected JSON: {"piece": "ក", "writer": "w1", "strokes": [[[x, y, ms], ...], ...]}
+- piece: the letter piece that was written (one from engine/internal/content/alphabet.go)
+- writer: anonymous writer code (w1, w2, ...), never a name (docs/handwriting-plan.md)
+- strokes: the API's stroke format (engine/api/engine.yaml): x/y are 0..1
 Configure the S3 trigger for ObjectCreated:* under incoming/ only.
 
 This function validates and organizes samples. Khmer handwriting recognition
@@ -10,6 +12,7 @@ continues to run in the Go engine; this Lambda does not classify handwriting.
 
 import json
 import math
+import re
 import urllib.parse
 
 import boto3
@@ -22,6 +25,18 @@ VALID_PREFIX = "processed/"
 INVALID_PREFIX = "rejected/"
 MAX_BYTES = 256 * 1024
 MAX_POINTS = 10_000
+WRITER_CODE = re.compile(r"w[0-9]{1,4}")
+
+# Same pieces as engine/internal/content/alphabet.go: keep the two in step.
+COENG = "\u17d2"
+CONSONANTS = [chr(c) for c in range(0x1780, 0x17A3) if c not in (0x179D, 0x179E)]  # ក … អ, no archaic ឝ ឞ
+SUBSCRIPTS = [COENG + c for c in CONSONANTS if c != "\u17a1"]  # ឡ has no subscript form
+VOWELS = [
+    "ា", "ិ", "ី", "ឹ", "ឺ", "ុ", "ូ", "ួ", "ើ", "ឿ", "ៀ", "េ", "ែ", "ៃ", "ោ", "ៅ",
+    "ុំ", "ាំ", "ាះ", "ិះ", "ុះ", "េះ", "ោះ",
+]
+SIGNS = ["ំ", "ះ", "ៈ", "់", "៉", "៊", "៍", "័"]
+PIECES = frozenset(CONSONANTS + SUBSCRIPTS + VOWELS + SIGNS)
 
 
 def _missing_object(error):
@@ -29,9 +44,18 @@ def _missing_object(error):
     return code in {"404", "NoSuchKey", "NotFound"}
 
 
-def _validate_sample(payload):
-    """Return stroke and point counts, or raise ValueError for invalid JSON data."""
-    # The uploaded JSON is the serialized `slots[].strokes` value itself.
+def _validate_sample(sample):
+    """Return (piece, writer, stroke count, point count), or raise ValueError with the reason."""
+    if not isinstance(sample, dict):
+        raise ValueError("invalid_sample")
+    piece = sample.get("piece")
+    if not isinstance(piece, str) or piece not in PIECES:
+        raise ValueError("unknown_piece")
+    writer = sample.get("writer")
+    if not isinstance(writer, str) or not WRITER_CODE.fullmatch(writer):
+        raise ValueError("invalid_writer")
+
+    payload = sample.get("strokes")
     if not isinstance(payload, list) or not payload:
         raise ValueError("invalid_strokes")
 
@@ -58,7 +82,7 @@ def _validate_sample(payload):
             if point_count > MAX_POINTS:
                 raise ValueError("too_many_points")
 
-    return len(payload), point_count
+    return piece, writer, len(payload), point_count
 
 
 def _move_object(bucket, source_key, destination_key):
@@ -84,10 +108,9 @@ def lambda_handler(event, context):
             continue
 
         relative_key = key[len(INPUT_PREFIX):]
-        if not relative_key:
-            destination_key = INVALID_PREFIX + "_empty-key"
-            _move_object(bucket, key, destination_key)
-            print(f"rejected empty input key -> {destination_key}")
+        if not relative_key or key.endswith("/"):
+            # A folder made in the S3 console is an empty object named "incoming/": leave it.
+            print(f"skipped folder {key}")
             continue
 
         try:
@@ -127,10 +150,10 @@ def lambda_handler(event, context):
         else:
             destination_key = VALID_PREFIX + relative_key
             _move_object(bucket, key, destination_key)
-            stroke_count, point_count = sample_info
+            piece, writer, stroke_count, point_count = sample_info
             print(
-                f"accepted {relative_key} ({size} bytes, {stroke_count} strokes, "
-                f"{point_count} points) -> {destination_key}"
+                f"accepted {relative_key} ({size} bytes, piece {piece}, writer {writer}, "
+                f"{stroke_count} strokes, {point_count} points) -> {destination_key}"
             )
 
     return {"statusCode": 200}
