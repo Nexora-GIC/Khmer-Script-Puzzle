@@ -29,20 +29,19 @@ Grade 1–2 pupils learning Khmer need practice connecting the sound and meaning
 
 ## 3. Architecture
 
-[Explore the architecture in Archboard](https://archboard.rathpisey.site/share/ZkgC3d8TskCURpT1W6z1Ug)
+[Explore the architecture in Archboard](https://archboard.rathpisey.site/share/4TNonnguiVaJFyJlxV1-Nw)
 
 ![Architecture diagram](../architecture/architecture.svg)
 
 ### How a request moves through it
 
-The design is proposed for `us-east-1`. In `team15-vpc`, `team15-alb` spans public subnets `team15-public-a` in `us-east-1a` and `team15-public-b` in `us-east-1b`. Its targets are `team15-app-a-ec2` in private subnet `team15-app-a` and `team15-app-b-ec2` in private subnet `team15-app-b`, in the corresponding zones. Archboard labels these EC2 targets `team15-api-a` and `team15-api-b`. The ALB block is drawn in `team15-public-a` and represents the load balancer across both public subnets.
+In `us-east-1`, the internet-facing `team15-alb` spans `team15-public-a` and `team15-public-b` in `team15-vpc`. The diagram shows one ALB block in `team15-public-a`. Its EC2 targets are `team15-api-a` in private subnet `team15-app-a` (`us-east-1a`) and `team15-api-b` in private subnet `team15-app-b` (`us-east-1b`).
 
-1. The browser gets the React app, pictures and audio from `team15-cdn`, which reads the private `team15-web` bucket using CloudFront origin access control.
-2. When the pupil picks a picture in Match, the browser sends the answer over HTTPS through `team15-alb` to a healthy EC2 target.
-3. Both targets run NestJS and Go. NestJS calls the Go engine on the same instance to judge the answer and saves the attempt in `team15-db` in `us-east-1a`.
-4. The pupil sees feedback and can retry or move to the next question.
+1. The browser opens `team15-cdn`. CloudFront serves the React app, pictures and audio from the private `team15-web` bucket using origin access control.
+2. When a pupil picks a picture in Match, the browser posts the answer to `/api/attempts` on the same CloudFront address. CloudFront forwards the request and session cookie to `team15-alb` with caching disabled for `/api/*`. The ALB strips `/api` and routes the request to a healthy EC2 target.
+3. NestJS calls the Go engine on the same instance to judge the answer, saves the attempt in `team15-db` (private RDS PostgreSQL in `us-east-1a`), and returns feedback along the same path.
 
-**Event flow.** After a sample lands under `incoming/` in `team15-samples`, an S3 `ObjectCreated` event invokes `team15-process-handwriting`. It validates and sorts the sample into `processed/` or `rejected/`. The prefix filter prevents the outputs from triggering it again. The planned API upload checks parental consent before storing a pupil sample. The first test uses direct uploads of anonymous team samples.
+**Event flow.** For the demo, a team member uploads an anonymous training sample to `incoming/` in `team15-samples`. An S3 `ObjectCreated` event invokes `team15-process-handwriting`, which validates the file and sorts it into `processed/` or `rejected/`. The `incoming/` filter prevents a second trigger from the output. A future API upload will check parental consent before storing a pupil sample. During Trace or Write, the browser sends strokes to NestJS for immediate scoring by Go.
 
 ### Design decisions
 
@@ -50,7 +49,7 @@ The design is proposed for `us-east-1`. In `team15-vpc`, `team15-alb` spans publ
 |---|---|---|
 | Two Availability Zones | Both EC2 targets run NestJS and Go, so the ALB can route to either healthy instance. | We pay for two instances and need to keep their builds in sync. |
 | Private, Single-AZ RDS PostgreSQL | NestJS shares one database for accounts and progress. The subnet group spans both private subnets, and the security group permits PostgreSQL access from the app tier. | There is no standby database to take over during a zone outage. |
-| Private app instances with an S3 gateway endpoint | Both private route tables can reach S3 for sample uploads and staged builds. We prepare images with runtime dependencies and stage release artifacts in S3, so the demo needs zero NAT gateways or paid interface endpoints. | Instances cannot fetch packages or container images directly from the internet. |
+| Private app instances with an S3 gateway endpoint | Both private subnets can reach S3 for staged builds and future sample uploads, without NAT gateways or paid interface endpoints. | We must bundle runtime dependencies because instances cannot fetch packages or container images directly from the internet. |
 | Separate sample processing | A Lambda outside the VPC can validate and sort files while Go handles interactive scoring. | Sorting is asynchronous, so we need logs to check failed uploads. |
 
 ### If one Availability Zone fails
@@ -61,14 +60,14 @@ The ALB can send requests to the healthy EC2 instance in the surviving zone, and
 
 | Service | Block name(s) in the diagram | What it does in our app | Why this service (one line) |
 |---|---|---|---|
-| Amazon VPC | `team15-vpc` and its four subnets | Uses an internet gateway for public traffic and an S3 gateway endpoint for private uploads. | Keeps the app and database off the public internet. |
-| Elastic Load Balancing | `team15-alb` | Routes API requests and checks target health. | Uses either healthy EC2 target. |
+| Amazon VPC | `team15-vpc` and its four subnets | Uses an internet gateway for the public ALB and an S3 gateway endpoint for private S3 access. | Keeps the app and database off the public internet. |
+| Application Load Balancer | `team15-alb` | Rewrites API paths, checks target health and routes requests. | Uses either healthy EC2 target. |
 | Amazon EC2 | `team15-api-a`, `team15-api-b` | Runs NestJS and Go together on each instance with a gp3 EBS boot volume. | Runs our existing app components with the same build in both zones. |
 | Amazon RDS | `team15-db` | Stores accounts, sessions and attempts in PostgreSQL. | Gives both API instances a shared managed database. |
-| Amazon CloudFront | `team15-cdn` | Delivers the React frontend and media. | Caches assets and serves them over HTTPS. |
+| Amazon CloudFront | `team15-cdn` | Serves the frontend and media from S3; forwards `/api/*` to the ALB. | Caches static files and gives the frontend and API one HTTPS address. |
 | Amazon S3 | `team15-web`, `team15-samples` | Stores the site, media and private samples. | Stores files separately from the app instances and emits upload events. |
 | AWS Lambda | `team15-process-handwriting` | Checks uploaded JSON in the background. | Runs when uploads arrive. |
-| Amazon CloudWatch | Lambda log group | Records whether samples were processed or rejected. | Lets us check the event flow during the demo. |
+| Amazon CloudWatch | Lambda log group (not drawn) | Records whether samples were processed or rejected. | Lets us check the event flow during the demo. |
 
 ## 5. Cost estimate
 
@@ -95,10 +94,10 @@ The one-month budget assumes up to seven days of total compute time and conserva
 
 | Member | Student ID | Role | Owns in the diagram | Backup for |
 |---|---|---|---|---|
-| MA SOVITCHEA | e20221575 | Infrastructure and team leader | VPC, subnets, ALB, EC2 and budget | MANY VINATO |
-| MANY VINATO | e20210816 | Backend | NestJS API, Go integration, RDS and Lambda | MA SOVITCHEA |
+| MA SOVITCHEA | e20221575 | Infrastructure and team leader | VPC, subnets, ALB, EC2, CloudFront and budget | MANY VINATO |
+| MANY VINATO | e20210816 | Backend | NestJS API, Go integration, RDS, samples S3 bucket, Lambda and its logs | MA SOVITCHEA |
 | ENG MENGHEANG | e20220892 | Frontend | Match, Tap and Trace screens and touch input | MAI HONGLENG |
-| MAI HONGLENG | e20221084 | Frontend | React build, API integration and Khmer layout | ENG MENGHEANG |
+| MAI HONGLENG | e20221084 | Frontend | React build, web S3 bucket, API integration and Khmer layout | ENG MENGHEANG |
 | SRENG PANHA | e20221112 | Quality and documents | Diagram checks, test evidence and report | Frontend smoke tests |
 
 MAI HONGLENG backs up SRENG PANHA on device checks and collecting test evidence.
@@ -115,7 +114,7 @@ MAI HONGLENG backs up SRENG PANHA on device checks and collecting test evidence.
 
 | Task | Owner | Done when | Due |
 |---|---|---|---|
-| Verify AWS access, diagram and estimate | Sovitchea and Panha | Names and routes match and costs fit the lab budget | Dec 24 |
+| Verify AWS access, diagram and estimate | Sovitchea and Panha | The SVG matches the share link, Learner Lab supports the proposed routing, and costs fit the lab budget | Dec 24 |
 | Connect Trace and test saved attempts | Vinato and Mengheang | The engine returns feedback and the API records attempts | Dec 28 |
 | Check adaptive practice and phone layout | Vinato, Hongleng and Panha | Saved mistakes affect the next word and Khmer text renders on the demo phone | Dec 30 |
 | Rehearse and present the midterm demo | Team 15 | Match, Tap, Trace and adaptive practice can be shown end to end | Jan 4, 2027 |
@@ -126,9 +125,9 @@ Project references [README](../../README.md), [project plan](../../PLAN.md), [us
 
 ## Before the leader sends
 
-- [x] The read-only Archboard link opens in a private window without signing in and shows the same version as the SVG.
+- [ ] The read-only Archboard link opens in a private window without signing in and shows the same version as the SVG.
 - [x] The diagram was exported from the editor with **Export SVG picture** and is at `docs/architecture/architecture.svg`.
-- [x] The SVG reopens in Archboard with editable blocks. The network, compute, data and event paths match our report.
+- [ ] The SVG reopens in Archboard with editable blocks. The network, compute, data and event paths match our report.
 - [ ] GitHub shows the diagram and cost screenshot. Explore the diagram opens in the course workspace.
 - [ ] **Check the repository** on the course website shows every file as **Ready**.
 - [ ] Every member has read this report and agrees with it.
